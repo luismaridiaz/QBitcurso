@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Curso Qbits</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#0b1020; --card:#141a2e; --line:#26304d; --fg:#e8ecf8; --mut:#8b96b8;
+    --ac:#7c5cff; --ac2:#ff8a4c; --ok:#35d39a; --bad:#ff5c7a;
+    --btnfg:#0b1020; --ghost:#1d2540; --cv:#0f1428;
+    --radius:14px;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg:#f6f7fb; --card:#ffffff; --line:#d6dcea; --fg:#151a2b; --mut:#5a6480;
+    --ac:#5a3df0; --ac2:#c2410c; --ok:#0f7a4f; --bad:#b3261e;
+    --btnfg:#ffffff; --ghost:#e7ebf5; --cv:#eef1f9;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); margin: 0 auto; padding: 14px 14px 80px; max-width: 760px; line-height: 1.5; }
+  h1 { font-size: 1.4rem; margin: .2em 0 .1em; }
+  h2 { font-size: 1.1rem; color: var(--ac); margin: 1.4em 0 .4em; }
+  h3 { font-size: .98rem; margin: .8em 0 .3em; }
+  p, li { font-size: .95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin: 10px 0; }
+  button { background: var(--ac); color: var(--btnfg); border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: .92rem; cursor: pointer; margin: 3px 4px 3px 0; min-height: 42px; }
+  button.ghost { background: var(--ghost); color: var(--fg); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .small { font-size: .82rem; color: var(--mut); }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; word-break: break-word; }
+  .ok { color: var(--ok); } .warn { color: var(--ac2); } .bad { color: var(--bad); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .progress { height: 8px; background: var(--cv); border-radius: 99px; overflow: hidden; margin: 8px 0; }
+  .progress > div { height: 100%; background: var(--ac); transition: width .3s; }
+  .lessons { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .lesson { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; text-align: left; width: 100%; color: var(--fg); font: inherit; }
+  .lesson:hover { border-color: var(--ac); }
+  .lesson.locked { opacity: .5; cursor: not-allowed; }
+  .lesson.done { border-color: var(--ok); }
+  .lesson .num { flex: none; width: 2em; height: 2em; border-radius: 50%; background: var(--ghost); display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+  .lesson.done .num { background: var(--ok); color: #04231a; }
+  .lesson .meta { flex: 1; }
+  .lesson .meta b { display: block; font-size: .98rem; }
+  .lesson .meta span { font-size: .8rem; color: var(--mut); }
+  .lesson .go { flex: none; font-size: .85rem; color: var(--ac); }
+  #leccion { display: none; }
+  #leccion.on { display: block; }
+  #home.off { display: none; }
+  .navbar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); display: flex; gap: 6px; padding: 8px 12px; justify-content: space-between; z-index: 10; }
+  .navbar button { flex: 1; margin: 0; }
+  body.modo-alumno .solo-profe { display: none !important; }
+  canvas { display: block; margin: 6px auto; background: var(--cv); border-radius: 10px; }
+  .barwrap { background: var(--cv); border-radius: 4px; margin: 2px 0 6px; height: 12px; overflow: hidden; position: relative; }
+  .bar { height: 100%; background: var(--ac); transition: width .15s; }
+  .ej { background: var(--cv); border-radius: 10px; padding: 10px; margin: 6px 0; }
+  input[type=range] { width: 100%; }
+  .big { font-size: 1.05rem; }
+  .chip { display: inline-block; font-size: .75rem; padding: 2px 9px; border-radius: 99px; background: var(--ghost); margin: 2px 3px 2px 0; }
+  .chip.ok { color: var(--ok); } .chip.bad { color: var(--bad); background: #3a1215; }
+  :root[data-theme="light"] .chip.bad { background: #fde7e6; }
+  select { background: var(--cv); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: .92rem; }
+  table.small { border-collapse: collapse; width: 100%; }
+  table.small td, table.small th { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+  details { margin-top: 8px; }
+  details summary { cursor: pointer; color: var(--ac); font-size: .85rem; }
+  .step-box { background: var(--cv); border-left: 3px solid var(--ac); border-radius: 6px; padding: 10px; margin: 8px 0; }
+  .step-num { display: inline-block; font-size: .75rem; padding: 2px 8px; border-radius: 99px; background: var(--ac); color: var(--btnfg); font-weight: 700; margin-right: 6px; }
+  .ket { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82rem; word-break: break-word; background: var(--cv); padding: 8px; border-radius: 6px; }
+  .tl { display: flex; flex-direction: column; gap: 6px; }
+  .tl-item { background: var(--cv); border-left: 3px solid var(--ac); border-radius: 8px; padding: 8px 12px; }
+  .tl-item summary { cursor: pointer; color: var(--fg); font-weight: 600; font-size: .9rem; }
+  .tl-item summary::marker { color: var(--ac); }
+  .tl-item p { margin: .5em 0 0; font-size: .85rem; }
+  .myth { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin: 8px 0; }
+  .myth .fb { margin-top: 6px; font-size: .85rem; }
+
+  .idea { background: var(--cv); border-left: 3px solid var(--ok); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+  .idea b { color: var(--ok); }
+  .mira { font-size: .82rem; color: var(--mut); font-style: italic; margin: 4px 0 8px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>🎓 Curso Qbits</h1>
+  <div class="row">
+    <button id="lang_btn" class="ghost" data-click="langToggle()" aria-label="Cambiar idioma">🌐 ES</button>
+    <button id="tema_btn" class="ghost" data-click="temaToggle()" aria-label="Cambiar tema">🌙</button>
+    <button id="modo_btn" class="ghost" data-click="modoToggle()" aria-label="Cambiar modo">👨‍🏫</button>
+  </div>
+</div>
+
+<div id="home">
+  <p class="small" id="intro"></p>
+
+  <div class="card">
+    <p class="small"><b>Qué significa en la práctica</b><br>
+Un qubit no es un bit que “está en 0 y 1 a la vez”. Es un sistema físico cuyo estado fija probabilidades. Medirlo lo cambia. Esa diferencia permite interferencia y entrelazamiento, que a su vez permiten ciertas ventajas (búsqueda más rápida, criptografía que detecta espías, simulación de moléculas). Hoy esas ventajas solo existen en problemas muy concretos y con hardware limitado por el ruido.<br><br>
+<b>Cómo usarlo</b><br>
+    1. Lee el objetivo.<br>
+    2. Experimenta con la demo.<br>
+    3. Haz el ejercicio (en modo alumno no se ve la solución).<br>
+    4. Lee el cierre.</p>
+  </div>
+
+  <div class="progress"><div id="prog_bar" style="width:0%"></div></div>
+  <p class="small" id="prog_txt"></p>
+  <div class="lessons" id="lessons"></div>
+  <div class="card solo-profe">
+    <p><b>Profesor</b></p>
+    <div class="row">
+      <button class="ghost" data-click="exportProg()">Exportar progreso</button>
+      <button class="ghost" data-click="importProg()">Importar progreso</button>
+      <button class="ghost" data-click="resetProg()">Reiniciar</button>
+    </div>
+    <p class="small mono" id="export_out"></p>
+  </div>
+</div>
+
+<div id="leccion">
+  <div class="row" style="justify-content:space-between;margin-bottom:6px">
+    <button class="ghost" data-click="goHome()">← Lecciones</button>
+    <span class="small" id="lec_prog"></span>
+  </div>
+  <h2 id="lec_title"></h2>
+  <div class="card">
+    <p><b id="lec_obj_lbl">Objetivo</b></p>
+    <p class="small" id="lec_obj"></p>
+  </div>
+  <div id="lec_body"></div>
+  <div class="card" id="lec_ej">
+    <p><b id="lec_ej_lbl">Ejercicio</b></p>
+    <p class="small" id="lec_ej_txt"></p>
+    <div id="lec_ej_box"></div>
+    <div class="row">
+      <button data-click="checkEj()" id="btn_check">Comprobar</button>
+      <button class="ghost solo-profe" data-click="showSol()" id="btn_sol">Ver solución</button>
+    </div>
+    <p class="small" id="lec_ej_out" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <p><b id="lec_close_lbl">Cierre</b></p>
+    <p class="small" id="lec_close"></p>
+  </div>
+</div>
+
+<div class="navbar">
+  <button class="ghost" id="nav_prev" data-click="navPrev()">← Anterior</button>
+  <button id="nav_next" data-click="navNext()">Siguiente →</button>
+</div>
+
+<script id="engine">
+const SQ = Math.SQRT1_2;
+const C = (r, i = 0) => [r, i];
+const G = {
+  H: [[C(SQ), C(SQ)], [C(SQ), C(-SQ)]],
+  X: [[C(0), C(1)], [C(1), C(0)]],
+  Y: [[C(0), C(0, -1)], [C(0, 1), C(0)]],
+  Z: [[C(1), C(0)], [C(0), C(-1)]],
+  S: [[C(1), C(0)], [C(0), C(0, 1)]],
+  T: [[C(1), C(0)], [C(0), C(SQ, SQ)]],
+  Rz: t => [[C(Math.cos(t/2), -Math.sin(t/2)), C(0)], [C(0), C(Math.cos(t/2), Math.sin(t/2))]],
+  Ry: t => { const c = Math.cos(t/2), s = Math.sin(t/2); return [[C(c), C(-s)], [C(s), C(c)]]; }
+};
+function mk(n) { const N = 1 << n, re = new Float64Array(N), im = new Float64Array(N); re[0] = 1; return { n, re, im }; }
+function clone(s) { return { n: s.n, re: Float64Array.from(s.re), im: Float64Array.from(s.im) }; }
+function g1(s, q, m) {
+  const bit = 1 << (s.n - 1 - q), N = 1 << s.n;
+  for (let i = 0; i < N; i++) {
+    if (i & bit) continue;
+    const j = i | bit;
+    const ar = s.re[i], ai = s.im[i], br = s.re[j], bi = s.im[j];
+    s.re[i] = m[0][0][0]*ar - m[0][0][1]*ai + m[0][1][0]*br - m[0][1][1]*bi;
+    s.im[i] = m[0][0][0]*ai + m[0][0][1]*ar + m[0][1][0]*bi + m[0][1][1]*br;
+    s.re[j] = m[1][0][0]*ar - m[1][0][1]*ai + m[1][1][0]*br - m[1][1][1]*bi;
+    s.im[j] = m[1][0][0]*ai + m[1][0][1]*ar + m[1][1][0]*bi + m[1][1][1]*br;
+  }
+}
+function cnot(s, c, t) {
+  const cb = 1 << (s.n - 1 - c), tb = 1 << (s.n - 1 - t), N = 1 << s.n;
+  for (let i = 0; i < N; i++) if ((i & cb) && !(i & tb)) {
+    const j = i | tb;
+    let x = s.re[i]; s.re[i] = s.re[j]; s.re[j] = x;
+    x = s.im[i]; s.im[i] = s.im[j]; s.im[j] = x;
+  }
+}
+function probs(s) { return Array.from(s.re, (r, i) => r*r + s.im[i]*s.im[i]); }
+function sampleIdx(p) { const r = Math.random(); let a = 0; for (let i = 0; i < p.length; i++) { a += p[i]; if (r < a) return i; } return p.length - 1; }
+function blochVec(s) {
+  const ar = s.re[0], ai = s.im[0], br = s.re[1], bi = s.im[1];
+  return [2*(ar*br + ai*bi), 2*(ar*bi - ai*br), ar*ar + ai*ai - br*br - bi*bi];
+}
+function runCircuit(n, ops) {
+  const s = mk(n);
+  for (const o of ops) { if (o.g === 'CNOT') cnot(s, o.c, o.t); else g1(s, o.q, G[o.g]); }
+  return s;
+}
+function overlap2(a, b) { let re = 0, im = 0; for (let i = 0; i < a.re.length; i++) { re += a.re[i]*b.re[i] + a.im[i]*b.im[i]; im += a.re[i]*b.im[i] - a.im[i]*b.re[i]; } return re*re + im*im; }
+function retoFid(n, ops, tgt) {
+  const s = runCircuit(n, ops); let re = 0, im = 0;
+  for (let i = 0; i < tgt.length; i++) { re += tgt[i][0]*s.re[i] + tgt[i][1]*s.im[i]; im += tgt[i][0]*s.im[i] - tgt[i][1]*s.re[i]; }
+  return re*re + im*im;
+}
+function interf(phi) { const s = mk(1); g1(s, 0, G.H); g1(s, 0, G.Rz(phi)); g1(s, 0, G.H); return probs(s)[0]; }
+function concurrence(s) {
+  const m = (a, b) => [s.re[a]*s.re[b] - s.im[a]*s.im[b], s.re[a]*s.im[b] + s.im[a]*s.re[b]];
+  const ad = m(0, 3), bc = m(1, 2);
+  return 2 * Math.hypot(ad[0] - bc[0], ad[1] - bc[1]);
+}
+function bellState() { const s = mk(2); g1(s, 0, G.H); cnot(s, 0, 1); return s; }
+function chshDist(kind, a, b, p) {
+  const comps = kind === 'bell' ? [[1, bellState()]] : kind === 'prod' ? [[1, mk(2)]] : [[.5, mk(2)], [.5, (() => { const s = mk(2); g1(s,0,G.X); g1(s,1,G.X); return s; })()]];
+  const out = [0, 0, 0, 0];
+  for (const [w, s0] of comps) {
+    const s = clone(s0); g1(s, 0, G.Ry(-a)); g1(s, 1, G.Ry(-b));
+    const pr = probs(s); for (let i = 0; i < 4; i++) out[i] += w * pr[i];
+  }
+  return out.map(x => (1 - p) * x + p * 0.25);
+}
+const Eof = d => d[0] - d[1] - d[2] + d[3];
+function chshS(Es) { return Es.ab + Es.abp + Es.apb - Es.apbp; }
+const ANG = { opt: { a: 0, ap: Math.PI/2, b: Math.PI/4, bp: -Math.PI/4 }, pol: { a: 0, ap: Math.PI/4, b: Math.PI/8, bp: -Math.PI/8 } };
+function chshExact(kind, A, p) {
+  const E = (x, y) => Eof(chshDist(kind, x, y, p));
+  const Es = { ab: E(A.a, A.b), abp: E(A.a, A.bp), apb: E(A.ap, A.b), apbp: E(A.ap, A.bp) };
+  return { Es, S: chshS(Es) };
+}
+const LHV16 = (() => { const o = []; for (let m = 0; m < 16; m++) o.push({ A: [m & 1 ? -1 : 1, m & 2 ? -1 : 1], B: [m & 4 ? -1 : 1, m & 8 ? -1 : 1] }); return o; })();
+function gameWin(a, b, x, y) { return (a ^ b) === (x & y); }
+function lhvS(t) { return t.A[0]*t.B[0] + t.A[0]*t.B[1] + t.A[1]*t.B[0] - t.A[1]*t.B[1]; }
+function lhvWin(t) { let w = 0; for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) if (gameWin(t.A[x] === 1 ? 0 : 1, t.B[y] === 1 ? 0 : 1, x, y)) w++; return w / 4; }
+function chshGame(kind, p, rounds, rnd, tbl) {
+  const A = ANG.opt, ang = [[A.a, A.ap], [A.b, A.bp]];
+  const D = [[0,1].map(y => chshDist(kind, ang[0][0], ang[1][y], p)), [0,1].map(y => chshDist(kind, ang[0][1], ang[1][y], p))];
+  let wc = 0, wq = 0;
+  for (let k = 0; k < rounds; k++) {
+    const x = rnd() < .5 ? 0 : 1, y = rnd() < .5 ? 0 : 1;
+    if (gameWin(tbl.A[x] === 1 ? 0 : 1, tbl.B[y] === 1 ? 0 : 1, x, y)) wc++;
+    const d = D[x][y], r = rnd(); let i = 0, acc = d[0];
+    while (i < 3 && r >= acc) { i++; acc += d[i]; }
+    if (gameWin(i >> 1, i & 1, x, y)) wq++;
+  }
+  return { wc, wq };
+}
+function rhoBell() { const re = [[0.5,0,0,0.5],[0,0,0,0],[0,0,0,0],[0.5,0,0,0.5]]; const im = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]; return { re, im }; }
+function rhoMul(A, B) {
+  const re = Array.from({length:4}, () => new Array(4).fill(0)), im = Array.from({length:4}, () => new Array(4).fill(0));
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) {
+    re[i][j] += A.re[i][k]*B.re[k][j] - A.im[i][k]*B.im[k][j];
+    im[i][j] += A.re[i][k]*B.im[k][j] + A.im[i][k]*B.re[k][j];
+  }
+  return { re, im };
+}
+function rhoAdd(A, B, wA, wB) {
+  const re = Array.from({length:4}, () => new Array(4).fill(0)), im = Array.from({length:4}, () => new Array(4).fill(0));
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { re[i][j] = wA*A.re[i][j] + wB*B.re[i][j]; im[i][j] = wA*A.im[i][j] + wB*B.im[i][j]; }
+  return { re, im };
+}
+function rhoEye4() { const re = Array.from({length:4}, () => new Array(4).fill(0)); for (let i = 0; i < 4; i++) re[i][i] = 1; return { re, im: re.map(r => r.map(() => 0)) }; }
+function rhoKron(A, B) {
+  const re = Array.from({length:4}, () => new Array(4).fill(0)), im = Array.from({length:4}, () => new Array(4).fill(0));
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++) for (let l = 0; l < 2; l++) {
+    const a = i*2+k, b = j*2+l;
+    re[a][b] = A.re[i][j]*B.re[k][l] - A.im[i][j]*B.im[k][l];
+    im[a][b] = A.re[i][j]*B.im[k][l] + A.im[i][j]*B.re[k][l];
+  }
+  return { re, im };
+}
+function rhoKraus1q(R, q, Ks) {
+  let out = null;
+  const I2 = { re: [[1,0],[0,1]], im: [[0,0],[0,0]] };
+  for (const K of Ks) {
+    const Kq = q === 0 ? rhoKron(K, I2) : rhoKron(I2, K);
+    const Kqd = { re: Kq.re.map((r,i) => r.map((v,j) => Kq.re[j][i])), im: Kq.im.map((r,i) => r.map((v,j) => -Kq.im[j][i])) };
+    const part = rhoMul(rhoMul(Kq, R), Kqd);
+    out = out ? rhoAdd(out, part, 1, 1) : part;
+  }
+  return out;
+}
+function noiseParams(tt, r) { const gam = 1 - Math.exp(-tt); const lam = 1 - Math.exp(-2 * tt / Math.max(r, 1e-9) + tt); return { gam, lam }; }
+function toRho(K) {
+  // Convert 2x2 matrix of [re,im] pairs to {re, im} object
+  return {
+    re: K.map(row => row.map(c => c[0])),
+    im: K.map(row => row.map(c => c[1]))
+  };
+}
+function noisyBell(gam, lam, p) {
+  const K0r = toRho([[C(1),C(0)],[C(0),C(Math.sqrt(1-gam))]]);
+  const K1r = toRho([[C(0),C(Math.sqrt(gam))],[C(0),C(0)]]);
+  const K0d = toRho([[C(1),C(0)],[C(0),C(Math.sqrt(1-lam))]]);
+  const K1d = toRho([[C(0),C(0)],[C(0),C(Math.sqrt(lam))]]);
+  let R = rhoBell();
+  for (const q of [0, 1]) {
+    R = rhoKraus1q(R, q, [K0r, K1r]);
+    R = rhoKraus1q(R, q, [K0d, K1d]);
+    R = rhoAdd(R, rhoEye4(), 1-p, p/4);
+  }
+  return R;
+}
+function jacobiEigs(Ain) {
+  const n = Ain.length, A = Ain.map(r => r.slice());
+  for (let sw = 0; sw < 100; sw++) {
+    let off = 0;
+    for (let i = 0; i < n; i++) for (let j = i+1; j < n; j++) off += A[i][j]**2;
+    if (off < 1e-26) break;
+    for (let p = 0; p < n; p++) for (let q = p+1; q < n; q++) {
+      if (Math.abs(A[p][q]) < 1e-300) continue;
+      const th = (A[q][q] - A[p][p]) / (2 * A[p][q]);
+      const tt = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th*th+1));
+      const c = 1/Math.sqrt(tt*tt+1), s = tt*c;
+      for (let k = 0; k < n; k++) { const x = A[k][p], y = A[k][q]; A[k][p] = c*x-s*y; A[k][q] = s*x+c*y; }
+      for (let k = 0; k < n; k++) { const x = A[p][k], y = A[q][k]; A[p][k] = c*x-s*y; A[q][k] = s*x+c*y; }
+    }
+  }
+  return A.map((r,i) => r[i]).sort((x,y) => x-y);
+}
+function horodecki(R) {
+  const sig = [
+    toRho([[C(0),C(1)],[C(1),C(0)]]),
+    toRho([[C(0),C(0,-1)],[C(0,1),C(0)]]),
+    toRho([[C(1),C(0)],[C(0),C(-1)]])
+  ];
+  const T = [[0,0,0],[0,0,0],[0,0,0]];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const M = rhoKron(sig[i], sig[j]); const P = rhoMul(M, R);
+    let tr = 0; for (let k = 0; k < 4; k++) tr += P.re[k][k];
+    T[i][j] = tr;
+  }
+  const TT = [[0,0,0],[0,0,0],[0,0,0]];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) TT[i][j] += T[k][i]*T[k][j];
+  const e = jacobiEigs(TT).sort((a,b) => b-a);
+  return { S: 2 * Math.sqrt(Math.max(0, e[0] + e[1])) };
+}
+function decayCurves(tt, r) { return { pop: Math.exp(-tt), coh: Math.exp(-tt / Math.max(r, 1e-9)) }; }
+function crossT(fn, lo, hi) {
+  let a = lo, b = hi, fa = fn(a)-2, fb = fn(b)-2;
+  if (fa*fb > 0) return null;
+  for (let i = 0; i < 60; i++) { const m = (a+b)/2, fm = fn(m)-2; if (fa*fm <= 0) { b = m; fb = fm; } else { a = m; fa = fm; } }
+  return (a+b)/2;
+}
+function bitflip(err) {
+  const a = 1.1, phi = 0.7;
+  const s = mk(1); g1(s, 0, G.Ry(a)); g1(s, 0, G.Rz(phi));
+  const c = mk(3); c.re[0] = s.re[0]; c.im[0] = s.im[0]; c.re[7] = s.re[1]; c.im[7] = s.im[1];
+  for (let q = 0; q < 3; q++) if (err[q]) g1(c, q, G.X);
+  const s1 = err[0] ^ err[1], s2 = err[1] ^ err[2];
+  let fix = -1;
+  if (s1 === 1 && s2 === 0) fix = 0;
+  else if (s1 === 1 && s2 === 1) fix = 1;
+  else if (s1 === 0 && s2 === 1) fix = 2;
+  if (fix >= 0) g1(c, fix, G.X);
+  cnot(c, 0, 1); cnot(c, 0, 2);
+  const tgt = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+  const rho = [[0,0],[0,0]], rhoi = [[0,0],[0,0]];
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+    if ((i & 3) !== (j & 3)) continue;
+    const b0i = (i >> 2) & 1, b0j = (j >> 2) & 1;
+    rho[b0i][b0j] += c.re[i]*c.re[j] + c.im[i]*c.im[j];
+    rhoi[b0i][b0j] += c.im[i]*c.re[j] - c.re[i]*c.im[j];
+  }
+  let fid = 0;
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) fid += tgt[i][0]*rho[i][j]*tgt[j][0] + tgt[i][1]*rho[i][j]*tgt[j][1];
+  return { s1, s2, fix, F: Math.max(0, Math.min(1, fid)) };
+}
+function multiZ(s) { const k = (1 << s.n) - 1; s.re[k] = -s.re[k]; s.im[k] = -s.im[k]; }
+function negateAll(s) { for (let i = 0; i < s.re.length; i++) { s.re[i] = -s.re[i]; s.im[i] = -s.im[i]; } }
+function groverInit(n) { const s = mk(n); for (let q = 0; q < n; q++) g1(s, q, G.H); return s; }
+function groverOracle(s, marked) {
+  const n = s.n;
+  for (let q = 0; q < n; q++) if (!((marked >> (n-1-q)) & 1)) g1(s, q, G.X);
+  multiZ(s);
+  for (let q = 0; q < n; q++) if (!((marked >> (n-1-q)) & 1)) g1(s, q, G.X);
+}
+function groverDiff(s) {
+  const n = s.n;
+  for (let q = 0; q < n; q++) g1(s, q, G.H);
+  for (let q = 0; q < n; q++) g1(s, q, G.X);
+  multiZ(s);
+  for (let q = 0; q < n; q++) g1(s, q, G.X);
+  for (let q = 0; q < n; q++) g1(s, q, G.H);
+  negateAll(s);
+}
+const groverOpt = n => Math.floor(Math.PI / 4 * Math.sqrt(1 << n));
+function groverMean(s) { let a = 0; for (let i = 0; i < s.re.length; i++) a += s.re[i]; return a / s.re.length; }
+function groverCurve(n, marked, K) {
+  const s = groverInit(n), out = [probs(s)[marked]];
+  for (let k = 0; k < K; k++) { groverOracle(s, marked); groverDiff(s); out.push(probs(s)[marked]); }
+  return out;
+}
+function telPrep(a, phi) { const s = mk(1); g1(s, 0, G.Ry(a)); g1(s, 0, G.Rz(phi)); return s; }
+function telSteps(a, phi, k, r) {
+  let s = mk(3); g1(s, 0, G.Ry(a)); g1(s, 0, G.Rz(phi));
+  if (k >= 1) g1(s, 1, G.H);
+  if (k >= 2) cnot(s, 1, 2);
+  if (k >= 3) cnot(s, 0, 1);
+  if (k >= 4) g1(s, 0, G.H);
+  if (k >= 5) {
+    const p = probs(s), pm = [0, 0, 0, 0];
+    for (let i = 0; i < 8; i++) pm[i >> 1] += p[i];
+    const nr = Math.sqrt(pm[r]);
+    const col = { n: 3, re: new Float64Array(8), im: new Float64Array(8) };
+    for (let b = 0; b < 2; b++) { const i = (r << 1) | b; col.re[i] = s.re[i] / nr; col.im[i] = s.im[i] / nr; }
+    s = col;
+    if (k >= 6 && (r & 1)) g1(s, 2, G.X);
+    if (k >= 7 && (r >> 1)) g1(s, 2, G.Z);
+  }
+  return s;
+}
+function telPm(a, phi) {
+  const p = probs(telSteps(a, phi, 4, 0)), pm = [0, 0, 0, 0];
+  for (let i = 0; i < 8; i++) pm[i >> 1] += p[i];
+  return pm;
+}
+function telFid(s, r, a, phi) {
+  const t = telPrep(a, phi), i0 = r << 1;
+  const or = t.re[0]*s.re[i0] + t.im[0]*s.im[i0] + t.re[1]*s.re[i0|1] + t.im[1]*s.im[i0|1];
+  const oi = t.re[0]*s.im[i0] - t.im[0]*s.re[i0] + t.re[1]*s.im[i0|1] - t.im[1]*s.re[i0|1];
+  return or*or + oi*oi;
+}
+function teleport(a, phi, corr, r) {
+  const pm = telPm(a, phi);
+  let rr = r;
+  if (rr === undefined) { const u = Math.random(); let acc = 0; rr = 0; while (rr < 3 && u >= acc + pm[rr]) { acc += pm[rr]; rr++; } }
+  const s = telSteps(a, phi, corr ? 7 : 5, rr);
+  return { F: telFid(s, rr, a, phi), m0: rr >> 1, m1: rr & 1, pm, r: rr };
+}
+function bb84(n, f, rnd) {
+  let hit = 0, sift = 0, err = 0;
+  for (let i = 0; i < n; i++) {
+    const bit = rnd() < 0.5 ? 0 : 1;
+    const ba = rnd() < 0.5 ? 0 : 1;
+    let prepared = bit, prepBasis = ba;
+    if (rnd() < f) {
+      hit++;
+      const be = rnd() < 0.5 ? 0 : 1;
+      let measured;
+      if (be === prepBasis) measured = prepared;
+      else measured = rnd() < 0.5 ? 0 : 1;
+      prepared = measured;
+      prepBasis = be;
+    }
+    const bb = rnd() < 0.5 ? 0 : 1;
+    let bobResult;
+    if (bb === prepBasis) bobResult = prepared;
+    else bobResult = rnd() < 0.5 ? 0 : 1;
+    if (ba === bb) { sift++; if (bobResult !== bit) err++; }
+  }
+  return { n, hit, sift, err, qber: sift > 0 ? err / sift : 0 };
+}
+</script>
+
+<script id="data">
+const LECCIONES = [
+  { id: 1, t: { es: 'El qubit', en: 'The qubit' }, obj: { es: 'Qué es un qubit y qué pasa al medir.', en: 'What a qubit is and what happens when you measure.' } },
+  { id: 2, t: { es: 'Superposición e interferencia', en: 'Superposition and interference' }, obj: { es: 'Por qué H·H = I y por qué la fase importa.', en: 'Why H·H = I and why phase matters.' } },
+  { id: 3, t: { es: 'Dos qubits: entrelazamiento', en: 'Two qubits: entanglement' }, obj: { es: 'Qué es un estado de Bell y cómo se mide.', en: 'What a Bell state is and how it is measured.' } },
+  { id: 4, t: { es: 'CHSH: lo local no basta', en: 'CHSH: local is not enough' }, obj: { es: 'Por qué el entrelazamiento viola la desigualdad de Bell.', en: "Why entanglement violates Bell's inequality." } },
+  { id: 5, t: { es: 'Ruido: por qué cuesta', en: 'Noise: why it is hard' }, obj: { es: 'Qué son T1 y T2 y cómo degradan el estado.', en: 'What T1 and T2 are and how they degrade the state.' } },
+  { id: 6, t: { es: 'Corrección de errores', en: 'Error correction' }, obj: { es: 'Cómo el código de repetición detecta y corrige.', en: 'How the repetition code detects and corrects.' } },
+  { id: 7, t: { es: 'Grover', en: 'Grover' }, obj: { es: 'La ventaja cuadrática de la búsqueda cuántica.', en: 'The quadratic advantage of quantum search.' } },
+  { id: 8, t: { es: 'Teletransporte', en: 'Teleportation' }, obj: { es: 'Mover un estado con un par de Bell y 2 bits.', en: 'Move a state with a Bell pair and 2 bits.' } },
+  { id: 9, t: { es: 'BB84: clave secreta', en: 'BB84: secret key' }, obj: { es: 'Cómo detectar a un espía con cuántica.', en: 'How to detect an eavesdropper with quantum physics.' } },
+  { id: 10, t: { es: 'Qué es real hoy', en: 'What is real today' }, obj: { es: 'Línea temporal y mitos: separar hype de realidad.', en: 'Timeline and myths: separating hype from reality.' } }
+];
+</script>
+
+<script id="ui">
+const byId = id => document.getElementById(id);
+const I18N = {
+  es: {
+    intro: '10 lecciones cortas. Cada una tiene una idea, una demo y un ejercicio. Al final sabrás qué es real hoy y qué es hype.',
+    prog: (n, t) => `Lección ${n} de ${t} · ${Math.round(100 * (n - 1) / t)} % completado`,
+    done: 'Completada', locked: 'Bloqueada', start: 'Empezar', cont: 'Continuar',
+    next: 'Siguiente →', prev: '← Anterior', check: 'Comprobar', sol: 'Ver solución',
+    obj: 'Objetivo', ej: 'Ejercicio', close: 'Cierre',
+    reset: 'Reiniciar', medir1: 'Medir ×1 (colapsa)', medirN: 'Medir ×1000 (copias)', medir: 'Medir ×1000',
+    l1_obj: 'Al terminar esta lección sabrás qué es un qubit (un sistema con dos resultados posibles al medir) y por qué, a diferencia de un bit clásico, no guarda un valor fijo hasta que se mide. Eso limita lo que se puede hacer, pero también permite interferencia y entrelazamiento.',
+    l1_close: 'Has visto que medir destruye la superposición. Por eso un qubit no guarda dos datos a la vez: solo fija probabilidades. Esto limita lo que se puede hacer, pero también permite cosas que un bit clásico no puede (interferencia, entrelazamiento). En la lección 2 verás la interferencia en acción.',
+    l1_ej_txt: 'Usa el circuito de arriba para dejar el qubit en |1⟩. Luego pulsa Comprobar.',
+    l1_locked_ej: 'Primero pulsa Reiniciar y aplica X.',
+    l1_ok: '¡Correcto! El qubit está en |1⟩ con certeza.',
+    l1_bad: 'Todavía no. El estado no es |1⟩.',
+    l1_sol: 'Solución: pulsa Reiniciar y luego X.',
+    l1_medir_1: 'Resultado: |{r}⟩ (colapsado).',
+    l1_medir_n: '{n} copias → 0: {c0} ({p0} %), 1: {c1} ({p1} %). Teórico: {t0} % / {t1} %.',
+    l2_obj: 'Al terminar esta lección sabrás que la fase (invisible en una sola medida) puede hacer que dos caminos se cancelen o se refuercen. Esa es la base de la ventaja de algoritmos como Grover o Shor: se diseñan interferencias útiles.',
+    l2_close: 'Has visto que la fase, invisible en una sola medida, cambia el resultado cuando hay interferencia. Esa es la base de algoritmos como Grover o Shor: se diseñan caminos que se cancelan o se refuerzan. En la lección 3 verás qué ocurre cuando dos qubits se entrelazan.',
+    l2_ej_txt: 'Usa el deslizador para conseguir P(0) = 0. Pista: P(0) = cos²(φ/2). ¿Para qué φ se anula?',
+    l2_locked_ej: 'Primero mueve el deslizador de fase.',
+    l2_ok: '¡Correcto! Con φ = π, los dos caminos se anulan: interferencia destructiva.',
+    l2_bad: 'Todavía no. P(0) no es 0.',
+    l2_sol: 'Solución: φ = 180° (π rad). P(0) = cos²(90°) = 0.',
+    l2_medir_n: '{n} copias → 0: {c0} ({p0} %), 1: {c1} ({p1} %). Teórico: {t0} % / {t1} %.',
+    l2_fase: 'Fase φ', l2_p0: 'P(0) = cos²(φ/2)', l2_moneda: 'Moneda clásica: P(0) = 50 % siempre',
+    l2_curva: 'Curva azul: cuántico. Línea gris: moneda clásica.',
+    l2_medir: 'Medir ×1000 (copias)',
+    l3_obj: 'Al terminar esta lección sabrás que dos qubits pueden quedar ligados de forma que medir uno determina el otro al instante, sin que haya señal que viaje entre ellos. Esa correlación es la base de la criptografía cuántica y de parte de la ventaja en ciertos algoritmos.',
+    l3_close: 'Has visto que dos qubits pueden quedar ligados de forma que medir uno determina el otro al instante. Esa correlación es la base de la criptografía cuántica (BB84) y de la ventaja en ciertos algoritmos. En la lección 4 verás que no se puede explicar con variables locales.',
+    l3_ej_txt: 'Construye el estado de Bell (|00⟩ + |11⟩)/√2 usando H y CNOT.',
+    l3_locked_ej: 'Primero pulsa Reset y prueba H en q0 seguido de CNOT(q0→q1).',
+    l3_ok: '¡Correcto! Has construido un estado de Bell: los dos qubits están máximamente entrelazados.',
+    l3_bad: 'Todavía no. El estado no es (|00⟩ + |11⟩)/√2.',
+    l3_sol: 'Solución: pulsa Reset, luego H(q0) y después CNOT(q0→q1).',
+    l3_conc: 'Concurrencia',
+    l3_conc_0: '0 = independientes',
+    l3_conc_1: '1 = máximamente ligados',
+    l3_conc_mid: 'parcialmente entrelazados',
+    l4_obj: 'Al terminar esta lección sabrás que el entrelazamiento no se puede explicar con variables locales ocultas. En la práctica eso significa que las correlaciones cuánticas son más fuertes que cualquier explicación clásica, y eso se usa para certificar dispositivos cuánticos y para criptografía.',
+    l4_close: 'Has visto que ninguna tabla local gana más del 75 %, pero los cuánticos ganan el 85,4 %. En la lección 5 verás por qué esa ventaja se pierde: el ruido.',
+    l4_intro: 'Un estado de Bell es el que construiste en la lección 3. Los dos jugadores cuánticos ya lo comparten. Solo tienes que jugar.',
+    l4_game_title: 'El juego',
+    l4_game_txt: 'Un árbitro da un bit x a Alice y un bit y a Bob. Ganan si a⊕b = x·y.',
+    l4_spy_title: 'El espía local',
+    l4_spy_txt: 'Diseña una tabla de respuestas. Cualquier tabla local gana como máximo el 75 %.',
+    l4_a0: 'Alice si x=0', l4_a1: 'Alice si x=1', l4_b0: 'Bob si y=0', l4_b1: 'Bob si y=1',
+    l4_play: 'Jugar 100 rondas', l4_reset: 'Reiniciar contadores', l4_all16: 'Probar las 16 tablas',
+    l4_spy_win: 'Espía: {wc} de {n} = {pc} %', l4_q_win: 'Cuánticos: {wq} de {n} = {pc} %',
+    l4_advantage: 'Ventaja de los cuánticos: {d} puntos',
+    l4_no_advantage: 'Con este ruido, los cuánticos no superan al espía.',
+    l4_ej_txt: 'Ajusta los 4 selectores para que la tabla del espía gane el máximo posible.',
+    l4_locked_ej: 'Primero cambia algún selector y pulsa Jugar 100 rondas.',
+    l4_ok: '¡Correcto! Esa tabla gana el 75 %, el máximo local.',
+    l4_bad: 'Todavía no. Con esa tabla, el espía gana {pc} %. El máximo local es 75 %.',
+    l4_sol: 'Solución: cualquier tabla que gane 75 %. Por ejemplo, Alice responde siempre 0, y Bob siempre 0.',
+    l4_ruido: 'Ruido depolarizante p',
+    l4_s: 'S = {s} · clásico ≤ 2, cuántico ≤ 2,828',
+    l4_ruido_note: 'S mide la ventaja. Sin ruido, S = 2,828. Con p = 0,293, S = 2 y la ventaja desaparece.',
+    l4_slider_note: 'Mueve el deslizador para ver cómo el ruido reduce S.',
+    l5_obj: 'Al terminar esta lección sabrás qué son T1 y T2 y por qué el entrelazamiento se degrada.',
+    l5_close: 'Has visto que el ruido destruye el entrelazamiento. En la lección 6 verás cómo se corrige.',
+    l5_intro: 'Los qubits pierden información con el tiempo. Como los protones del agua en una resonancia magnética: T1 = pérdida de energía, T2 = pérdida de fase.',
+    l5_t1: 't / T1', l5_t2: 'T2 / T1 (≤ 2)', l5_p: 'Depolarizante p',
+    l5_decay: 'Población de |1⟩ = e^(−t/T1) · Coherencia = e^(−t/T2)',
+    l5_s: 'S de CHSH (máximo sobre todas las medidas): {s}',
+    l5_viola: 'viola (S > 2)', l5_no_viola: 'no viola (S ≤ 2)',
+    l5_cross: 'Cruce de S = 2: t/T1 = {t}',
+    l5_ej_txt: 'Mueve los deslizadores hasta que S < 2.',
+    l5_locked_ej: 'Primero mueve algún deslizador.',
+    l5_ok: '¡Correcto! Con este ruido, S < 2.',
+    l5_bad: 'Todavía no. S = {s} ≥ 2.',
+    l5_sol: 'Solución: por ejemplo, t/T1 = 1.0 con T2 = T1 y p = 0.05 da S ≈ 1.83.',
+    l5_slider_note: 'Los tres deslizadores afectan a S. Con t/T1 = 0: S = 2.828.',
+    l5_tabla: 'Tiempos reales por tecnología',
+    l5_tabla_txt: 'Cifras de revisiones y experimentos concretos.',
+    l5_th1: 'Tecnología', l5_th2: 'Coherencia', l5_th3: 'Puerta de 2 qubits', l5_th4: 'Puertas por coherencia',
+    l6_obj: 'Al terminar esta lección sabrás cómo el código de repetición de 3 qubits detecta un error X y lo corrige.',
+    l6_close: 'Has visto que un error X se detecta comparando parejas y se corrige. En la lección 7 verás Grover.',
+    l6_intro: 'No se puede copiar un qubit. Pero sí se puede repartir su información entre tres: a|0⟩+b|1⟩ pasa a a|000⟩+b|111⟩. Si uno se voltea (error X), comparar parejas (síndrome) delata cuál es.',
+    l6_case: 'Caso concreto', l6_none: 'Ningún error', l6_e0: 'X en q0', l6_e1: 'X en q1', l6_e2: 'X en q2',
+    l6_e01: 'X en q0 y q1 (dos errores)', l6_e012: 'X en los tres',
+    l6_syn: 'Síndrome (q0⊕q1, q1⊕q2) = ({s1}, {s2})',
+    l6_fix: 'Se voltea q{fix}', l6_nofix: 'No se toca nada',
+    l6_fid: 'Fidelidad con el estado original: {f}',
+    l6_ok: '✓ recuperado', l6_bad: '✗ error lógico',
+    l6_ej_txt: 'Elige el caso «X en q1». La app debería detectar el síndrome (1, 1), voltear q1 y recuperar el estado.',
+    l6_locked_ej: 'Primero cambia el caso en el selector.',
+    l6_ok_ej: '¡Correcto! El síndrome (1, 1) delata q1, se voltea, y el estado se recupera.',
+    l6_bad_ej: 'Todavía no. Con ese caso, la fidelidad no es 1. Prueba «X en q1».',
+    l6_sol: 'Solución: elige «X en q1». Síndrome (1, 1). Se voltea q1. Fidelidad 1.',
+    l6_prob_txt: 'Con p = 10 %: sin código, 10 %; con código, 3·0.01 − 2·0.001 = 2.8 %.',
+    l7_obj: 'Al terminar esta lección sabrás que Grover encuentra un elemento marcado en √N pasos en lugar de N. Hoy no hay hardware para bases de datos grandes, pero el principio ya se usa en optimización y en algoritmos híbridos.',
+    l7_close: 'Has visto que Grover encuentra el elemento marcado en O(√N) pasos en lugar de O(N). Es la ventaja cuadrática de la búsqueda cuántica. Hoy no hay hardware para bases de datos grandes, pero el principio ya se usa en optimización y en algunos algoritmos híbridos. En la lección 8 verás el teletransporte.',
+    l7_intro: 'Buscar un elemento entre N sin ningún orden, con una prueba de sí/no por candidato. Clásico: de media N/2 pruebas. Grover: del orden de √N. Con 2 qubits, 1 iteración basta. Con 3 qubits, 2 iteraciones dan ≈ 94,5 %. Pero si sigues iterando, la probabilidad baja.',
+    l7_qubits: 'Qubits', l7_mark: 'Elemento marcado',
+    l7_iter: 'Iteración completa', l7_h: '1 · H⊗n', l7_orac: '2 · Oráculo', l7_diff: '3 · Difusión',
+    l7_out: 'P(marcado) = {p} · iteraciones: {k} (óptimo: {kopt})',
+    l7_bars_legend: 'Barras: amplitud. Azul = positiva, naranja = negativa. Raya amarilla: media de las amplitudes.',
+    l7_curve_legend: 'Curva: P(marcado) frente al número de iteraciones. Raya verde: iteraciones óptimas. Punto naranja: tu iteración actual.',
+    l7_ej_txt: 'Aplica el número de iteraciones que maximice P(marcado) sin pasarte del óptimo. Comprobación: P(marcado) > 0.9 y k ≤ k_óptimo.',
+    l7_locked_ej: 'Primero pulsa «Iteración completa» al menos una vez.',
+    l7_ok: '¡Correcto! Has llegado al pico de probabilidad en el número óptimo de iteraciones.',
+    l7_bad: 'Todavía no. P(marcado) = {p}, iteraciones = {k} (óptimo: {kopt}). Prueba a resetear y aplicar exactamente {kopt} iteración(es).',
+    l7_sol: 'Solución: con 2 qubits, 1 iteración (P = 1). Con 3 qubits, 2 iteraciones (P ≈ 0.945).',
+    l8_obj: 'Al terminar esta lección sabrás cómo mover el estado de un qubit a otro sitio gastando un par de Bell y 2 bits clásicos.',
+    l8_close: 'Has visto que el teletransporte gasta un par de Bell y 2 bits clásicos. En la lección 9 verás BB84.',
+    l8_intro: 'Alice tiene un qubit con un estado ψ que quiere dar a Bob, pero no puede enviarlo físicamente. Comparten un par de Bell (q1 de Alice, q2 de Bob). Alice mide q0 y q1 en la base de Bell, manda los 2 bits clásicos resultantes, y Bob aplica X o Z a q2 según esos bits. Al final, q2 lleva ψ, y el original (q0) se destruyó.',
+    l8_theta: 'θ (ángulo de Ry)', l8_phi: 'φ (ángulo de Rz)',
+    l8_corr: 'aplicar correcciones',
+    l8_tel: 'Teletransportar (azar)', l8_all4: 'Probar los 4 resultados', l8_reset: 'Reset',
+    l8_step: 'Paso', l8_prev: '← Atrás', l8_next: 'Siguiente →',
+    l8_fid: 'Fidelidad F = {f}',
+    l8_ok_fid: '✓ estado reproducido', l8_bad_fid: '✗ el estado no se reproduce',
+    l8_ej_txt: 'Activa «aplicar correcciones», pulsa «Teletransportar (azar)» y comprueba que la fidelidad es 1.',
+    l8_locked_ej: 'Primero pulsa «Teletransportar (azar)».',
+    l8_ok_ej: '¡Correcto! Con los 2 bits clásicos y las correcciones, q2 lleva exactamente ψ.',
+    l8_bad_ej: 'Todavía no. La fidelidad es {f}. Activa «aplicar correcciones» y vuelve a teletransportar.',
+    l8_sol: 'Solución: activa «aplicar correcciones» y pulsa «Teletransportar (azar)». F ≈ 1.',
+    l8_steps_titles: [
+      '0 · Preparar ψ en q0', '1 · H en q1', '2 · CNOT q1→q2 (par de Bell)',
+      '3 · CNOT q0→q1 (enredar con ψ)', '4 · H en q0', '5 · Medir q0 y q1',
+      '6 · Bob aplica X si m1 = 1', '7 · Bob aplica Z si m0 = 1'
+    ],
+    l8_steps_why: [
+      'q0 lleva ψ. q1 y q2 están en |0⟩. Alice tiene q0 y q1; Bob, q2.',
+      'H en q1 pone a q1 en superposición. Todavía no hay entrelazamiento.',
+      'CNOT de q1 a q2 forma el par de Bell entre q1 (Alice) y q2 (Bob).',
+      'CNOT de q0 a q1 enreda el dato ψ con el par.',
+      'H en q0. Ahora, si se midieran q0 y q1, saldrían 00, 01, 10 u 11 con 25 % cada uno, sin importar ψ.',
+      'Medida: sale un resultado. q0 y q1 colapsan y el original deja de existir. q2 queda como ψ deformado.',
+      'Alice envía el bit m1. Bob aplica X a q2 si m1 = 1. Esto no puede ir más rápido que la luz.',
+      'Alice envía el bit m0. Bob aplica Z a q2 si m0 = 1. Al final, q2 es idéntico a ψ, incluida la fase.'
+    ],
+    l9_obj: 'Al terminar esta lección sabrás que Alice y Bob pueden generar una clave secreta cuyo espionaje se detecta porque introduce errores medibles. Esa idea ya se usa en redes experimentales y comerciales de corta distancia (distribución cuántica de claves).',
+    l9_close: 'Has visto que el espía introduce errores detectables. Ese es el fundamento de la distribución cuántica de claves (QKD), que ya se usa en algunas redes experimentales y comerciales de corta distancia. En la lección 10 verás qué es real hoy y qué es hype.',
+    l9_intro: 'Alice envía bits codificados en una de dos «orientaciones» (bases Z o X) al azar. Bob mide también en base al azar. Solo se quedan con los casos en que coincidieron (≈ 50 %). Si un espía (Eve) mide por el camino, en la mitad de los casos usa la orientación equivocada y lo estropea: aparecen errores en la clave. Con interceptación total, el error esperado es el 25 %.',
+    l9_eve: 'Fracción que intercepta Eve', l9_n: 'Qubits enviados', l9_send: 'Enviar clave',
+    l9_out: 'Enviados {n} · interceptados {hit} · coincidencia de base {sift} (≈ {spc} %)<br>Errores en la clave: {err} de {sift} → <b>QBER = {qber} %</b><br>Esperado: {exp} % · {verdict}',
+    l9_v_ok: 'QBER bajo: clave aceptable.', l9_v_warn: 'QBER anómalo: sospechoso, habría que repetir.', l9_v_bad: 'QBER por encima de ≈ 11 %: clave descartada, hay espía o demasiado ruido.',
+    l9_ej_txt: 'Sube la fracción de Eve hasta que QBER > 11 % y pulsa «Enviar clave». Comprobación: QBER > 11 % tras enviar.',
+    l9_locked_ej: 'Primero pulsa «Enviar clave».',
+    l9_ok: '¡Correcto! Con QBER > 11 % la clave se descarta: has detectado al espía.',
+    l9_bad: 'Todavía no. QBER = {q} % ≤ 11 %. Sube la fracción de Eve y vuelve a enviar.',
+    l9_sol: 'Solución: con Eve interceptando más del 44 % (p. ej., 60 % o 100 %), el QBER esperado supera el 11 % y la clave se descarta.',
+    l9_threshold_title: 'Umbrales de QBER',
+    l9_threshold_txt: 'Los protocolos reales añaden corrección de errores y amplificación de privacidad. El umbral de error tolerable que suele citarse ronda el 11 %.',
+    l9_th1: 'QBER', l9_th2: 'Interpretación', l9_th3: 'Acción',
+    l9_th_r1: '≤ 2 %', l9_th_r1i: 'ruido normal', l9_th_r1a: 'aceptar',
+    l9_th_r2: '2–11 %', l9_th_r2i: 'ruido alto o espía parcial', l9_th_r2a: 'repetir / revisar',
+    l9_th_r3: '> 11 %', l9_th_r3i: 'espía o ruido excesivo', l9_th_r3a: 'descartar',
+    l10_obj: 'Al terminar esta lección tendrás una línea temporal de la computación cuántica y sabrás distinguir los mitos más repetidos de lo que dice la física.',
+    l10_close: 'Has terminado el curso. La utilidad práctica de la computación cuántica hoy es limitada y específica (simulación de moléculas, algunos problemas de optimización, criptografía). Lo que has visto te permite distinguir esas aplicaciones reales de las promesas exageradas. Vuelve a la sección de mitos cuando oigas una afirmación dudosa.',
+    l10_tl_title: 'Línea temporal',
+    l10_tl_intro: 'Hitos de la computación cuántica, con fuente. Toca un hito para ver el detalle.',
+    l10_myths_title: 'Mitos y errores comunes',
+    l10_myths_intro: '¿Verdadero o falso? Elige, y te explico por qué.',
+    l10_ej_txt: 'Responde correctamente los 6 mitos. Cuando los tengas todos bien, el ejercicio estará completado.',
+    l10_locked_ej: 'Primero responde algún mito.',
+    l10_ok: '¡Correcto! Has respondido bien los 6 mitos. Has terminado el curso.',
+    l10_bad: 'Todavía no. Has acertado {c} de 6. Vuelve a los que fallan.',
+    l10_sol: 'Solución: 1-F, 2-V, 3-F, 4-F, 5-F, 6-F. Cada mito tiene su explicación en la tarjeta y un enlace a la lección donde se desmonta.',
+    l10_v: 'Verdadero', l10_f: 'Falso',
+    l10_correct: '✓ Correcto.', l10_wrong: '✗ No exactamente.'
+  },
+  en: {
+    intro: '10 short lessons. Each has one central idea, an interactive demo and an exercise. Go at your own pace.',
+    prog: (n, t) => `Lesson ${n} of ${t} · ${Math.round(100 * (n - 1) / t)}% complete`,
+    done: 'Completed', locked: 'Locked', start: 'Start', cont: 'Continue',
+    next: 'Next →', prev: '← Previous', check: 'Check', sol: 'Show solution',
+    obj: 'Objective', ej: 'Exercise', close: 'Closing',
+    reset: 'Reset', medir1: 'Measure ×1 (collapse)', medirN: 'Measure ×1000 (copies)', medir: 'Measure ×1000',
+    l1_obj: 'By the end of this lesson you will know what a qubit is, how it is drawn as an arrow on the Bloch sphere, and why measuring changes the state.',
+    l1_close: 'You have seen that measuring destroys superposition. In lesson 2 you will see that two H gates in a row bring the qubit back to |0⟩.',
+    l1_ej_txt: 'Use the circuit above to leave the qubit in |1⟩. Then press Check.',
+    l1_locked_ej: 'First press Reset and apply X.',
+    l1_ok: 'Correct! The qubit is in |1⟩ with certainty.',
+    l1_bad: 'Not yet. The state is not |1⟩.',
+    l1_sol: 'Solution: press Reset, then X.',
+    l1_medir_1: 'Result: |{r}⟩ (collapsed).',
+    l1_medir_n: '{n} copies → 0: {c0} ({p0}%), 1: {c1} ({p1}%). Theory: {t0}% / {t1}%.',
+    l2_obj: 'By the end of this lesson you will know why two H gates in a row bring the qubit back to |0⟩, and why a phase change between them breaks that return.',
+    l2_close: 'You have seen that phase changes the result when there is interference. In lesson 3 you will see what happens when two qubits become entangled.',
+    l2_ej_txt: 'Use the slider to get P(0) = 0.',
+    l2_locked_ej: 'First move the phase slider.',
+    l2_ok: 'Correct! With φ = π, the two paths cancel: destructive interference.',
+    l2_bad: 'Not yet. P(0) is not 0.',
+    l2_sol: 'Solution: φ = 180°. P(0) = cos²(90°) = 0.',
+    l2_medir_n: '{n} copies → 0: {c0} ({p0}%), 1: {c1} ({p1}%). Theory: {t0}% / {t1}%.',
+    l2_fase: 'Phase φ', l2_p0: 'P(0) = cos²(φ/2)', l2_moneda: 'Classical coin: P(0) = 50% always',
+    l2_curva: 'Blue curve: quantum. Grey line: classical coin.',
+    l2_medir: 'Measure ×1000 (copies)',
+    l3_obj: 'By the end of this lesson you will know what a Bell state is, how to build it with an H and a CNOT, and how to detect that two qubits are entangled.',
+    l3_close: 'You have seen that two qubits can be linked. In lesson 4 you will see that this link is stronger than any classical explanation allows.',
+    l3_ej_txt: 'Build the Bell state (|00⟩ + |11⟩)/√2 using H and CNOT.',
+    l3_locked_ej: 'First press Reset and try H on q0 followed by CNOT(q0→q1).',
+    l3_ok: 'Correct! You have built a Bell state.',
+    l3_bad: 'Not yet. The state is not (|00⟩ + |11⟩)/√2.',
+    l3_sol: 'Solution: press Reset, then H(q0), then CNOT(q0→q1).',
+    l3_conc: 'Concurrence',
+    l3_conc_0: '0 = independent',
+    l3_conc_1: '1 = maximally linked',
+    l3_conc_mid: 'partially entangled',
+    l4_obj: 'By the end of this lesson you will know what Bell\'s inequality is and why entanglement violates it.',
+    l4_close: 'You have seen that no local table wins more than 75%, but entangled qubits win 85.4%. In lesson 5 you will see why that advantage is lost: noise.',
+    l4_intro: 'A Bell state is the one you built in lesson 3. The two quantum players already share it. You just play.',
+    l4_game_title: 'The game',
+    l4_game_txt: 'A referee gives a bit x to Alice and a bit y to Bob. They win if a⊕b = x·y.',
+    l4_spy_title: 'The local spy',
+    l4_spy_txt: 'Design a response table. Any local table wins at most 75%.',
+    l4_a0: 'Alice if x=0', l4_a1: 'Alice if x=1', l4_b0: 'Bob if y=0', l4_b1: 'Bob if y=1',
+    l4_play: 'Play 100 rounds', l4_reset: 'Reset counters', l4_all16: 'Try all 16 tables',
+    l4_spy_win: 'Spy: {wc} of {n} = {pc}%', l4_q_win: 'Quantum: {wq} of {n} = {pc}%',
+    l4_advantage: 'Quantum advantage: {d} points',
+    l4_no_advantage: 'With this noise, quantum does not beat the spy.',
+    l4_ej_txt: 'Adjust the 4 selectors so that the spy table wins the maximum possible.',
+    l4_locked_ej: 'First change a selector and press Play.',
+    l4_ok: 'Correct! That table wins 75%, the maximum local.',
+    l4_bad: 'Not yet. Spy wins {pc}%. The local maximum is 75%.',
+    l4_sol: 'Solution: any table that wins 75%. For example, Alice always answers 0, Bob always answers 0.',
+    l4_ruido: 'Depolarizing noise p',
+    l4_s: 'S = {s} · classical ≤ 2, quantum ≤ 2.828',
+    l4_ruido_note: 'S measures the advantage. At p = 0.293, S = 2.',
+    l4_slider_note: 'Move the slider to see how noise reduces S.',
+    l5_obj: 'By the end of this lesson you will know what T1 and T2 are and why entanglement degrades.',
+    l5_close: 'You have seen that noise destroys entanglement. In lesson 6 you will see how to correct it.',
+    l5_intro: 'Qubits lose information over time. Like water protons in an MRI: T1 = energy loss, T2 = phase loss.',
+    l5_t1: 't / T1', l5_t2: 'T2 / T1 (≤ 2)', l5_p: 'Depolarizing p',
+    l5_decay: 'Population of |1⟩ = e^(−t/T1) · Coherence = e^(−t/T2)',
+    l5_s: 'CHSH S (max over all measurements): {s}',
+    l5_viola: 'violates (S > 2)', l5_no_viola: 'does not violate (S ≤ 2)',
+    l5_cross: 'Crossing of S = 2: t/T1 = {t}',
+    l5_ej_txt: 'Move the sliders until S < 2.',
+    l5_locked_ej: 'First move a slider.',
+    l5_ok: 'Correct! With this noise, S < 2.',
+    l5_bad: 'Not yet. S = {s} ≥ 2.',
+    l5_sol: 'Solution: e.g., t/T1 = 1.0 with T2 = T1 and p = 0.05 gives S ≈ 1.83.',
+    l5_slider_note: 'All three sliders affect S. At t/T1 = 0: S = 2.828.',
+    l5_tabla: 'Real times by technology',
+    l5_tabla_txt: 'Figures from reviews and specific experiments.',
+    l5_th1: 'Technology', l5_th2: 'Coherence', l5_th3: '2-qubit gate', l5_th4: 'Gates per coherence',
+    l6_obj: 'By the end of this lesson you will know how the 3-qubit repetition code detects an X error and corrects it.',
+    l6_close: 'You have seen that an X error is detected by comparing pairs and corrected. In lesson 7 you will see Grover.',
+    l6_intro: 'You cannot copy a qubit. But you can spread its information across three: a|0⟩+b|1⟩ becomes a|000⟩+b|111⟩. If one flips (X error), the syndrome reveals which one.',
+    l6_case: 'Specific case', l6_none: 'No error', l6_e0: 'X on q0', l6_e1: 'X on q1', l6_e2: 'X on q2',
+    l6_e01: 'X on q0 and q1', l6_e012: 'X on all three',
+    l6_syn: 'Syndrome (q0⊕q1, q1⊕q2) = ({s1}, {s2})',
+    l6_fix: 'Flipping q{fix}', l6_nofix: 'Doing nothing',
+    l6_fid: 'Fidelity with original: {f}',
+    l6_ok: '✓ recovered', l6_bad: '✗ logical error',
+    l6_ej_txt: 'Choose "X on q1". The app should detect syndrome (1, 1), flip q1, and recover the state.',
+    l6_locked_ej: 'First change the case.',
+    l6_ok_ej: 'Correct! Syndrome (1, 1) reveals q1, it is flipped, and the state is recovered.',
+    l6_bad_ej: 'Not yet. With that case, fidelity is not 1. Try "X on q1".',
+    l6_sol: 'Solution: choose "X on q1". Syndrome (1, 1). Flip q1. Fidelity 1.',
+    l6_prob_txt: 'With p = 10%: without code 10%; with code, 2.8%.',
+    l7_obj: 'By the end of this lesson you will know what Grover does and why overshooting ruins it.',
+    l7_close: 'You have seen that Grover finds the marked element in O(√N) iterations. In lesson 8 you will see teleportation.',
+    l7_intro: 'Search for an element among N with a yes/no test per candidate. Classical: N/2. Grover: √N. With 2 qubits, 1 iteration suffices. With 3 qubits, 2 iterations give ≈ 94.5%. But iterating more lowers the probability.',
+    l7_qubits: 'Qubits', l7_mark: 'Marked element',
+    l7_iter: 'Full iteration', l7_h: '1 · H⊗n', l7_orac: '2 · Oracle', l7_diff: '3 · Diffusion',
+    l7_out: 'P(marked) = {p} · iterations: {k} (optimum: {kopt})',
+    l7_bars_legend: 'Bars: amplitude. Blue = positive, orange = negative. Yellow line: mean amplitude.',
+    l7_curve_legend: 'Curve: P(marked) vs iterations. Green line: optimal iterations. Orange dot: your current iteration.',
+    l7_ej_txt: 'Apply the number of iterations that maximizes P(marked) without overshooting. Check: P(marked) > 0.9 and k ≤ k_opt.',
+    l7_locked_ej: 'First press "Full iteration" at least once.',
+    l7_ok: 'Correct! You reached the peak at the optimal number of iterations.',
+    l7_bad: 'Not yet. P(marked) = {p}, iterations = {k} (optimum: {kopt}). Try resetting and applying exactly {kopt} iteration(s).',
+    l7_sol: 'Solution: with 2 qubits, 1 iteration (P = 1). With 3 qubits, 2 iterations (P ≈ 0.945).',
+    l8_obj: 'By the end of this lesson you will know how to move a qubit state to another place spending a Bell pair and 2 classical bits.',
+    l8_close: 'You have seen that teleportation spends a Bell pair and 2 classical bits. In lesson 9 you will see BB84.',
+    l8_intro: 'Alice has a qubit with a state ψ she wants to give Bob, but cannot physically send it. They share a Bell pair (q1 of Alice, q2 of Bob). Alice measures q0 and q1 in the Bell basis, sends the 2 classical bits, and Bob applies X or Z to q2 according to them. At the end, q2 carries ψ, and the original (q0) is destroyed.',
+    l8_theta: 'θ (Ry angle)', l8_phi: 'φ (Rz angle)',
+    l8_corr: 'apply corrections',
+    l8_tel: 'Teleport (random)', l8_all4: 'Try all 4 outcomes', l8_reset: 'Reset',
+    l8_step: 'Step', l8_prev: '← Back', l8_next: 'Next →',
+    l8_fid: 'Fidelity F = {f}',
+    l8_ok_fid: '✓ state reproduced', l8_bad_fid: '✗ state not reproduced',
+    l8_ej_txt: 'Enable "apply corrections", press "Teleport (random)" and check that fidelity is 1.',
+    l8_locked_ej: 'First press "Teleport (random)".',
+    l8_ok_ej: 'Correct! With the 2 classical bits and the corrections, q2 carries exactly ψ.',
+    l8_bad_ej: 'Not yet. Fidelity is {f}. Enable "apply corrections" and teleport again.',
+    l8_sol: 'Solution: enable "apply corrections" and press "Teleport (random)". F ≈ 1.',
+    l8_steps_titles: [
+      '0 · Prepare ψ in q0', '1 · H on q1', '2 · CNOT q1→q2 (Bell pair)',
+      '3 · CNOT q0→q1 (entangle with ψ)', '4 · H on q0', '5 · Measure q0 and q1',
+      '6 · Bob applies X if m1 = 1', '7 · Bob applies Z if m0 = 1'
+    ],
+    l8_steps_why: [
+      'q0 carries ψ. q1 and q2 are in |0⟩. Alice has q0 and q1; Bob has q2.',
+      'H on q1 puts q1 in superposition. No entanglement yet.',
+      'CNOT q1→q2 forms the Bell pair between q1 (Alice) and q2 (Bob).',
+      'CNOT q0→q1 entangles ψ with the pair.',
+      'H on q0. Now if q0 and q1 were measured, they would give 00, 01, 10 or 11 with 25% each, regardless of ψ.',
+      'Measurement: a result comes out. q0 and q1 collapse and the original ceases to exist. q2 is left as a deformed ψ.',
+      'Alice sends bit m1. Bob applies X to q2 if m1 = 1. This cannot go faster than light.',
+      'Alice sends bit m0. Bob applies Z to q2 if m0 = 1. At the end, q2 is identical to ψ, including phase.'
+    ],
+    l9_obj: 'By the end of this lesson you will know how Alice and Bob share a secret key using quantum physics, and how they detect an eavesdropper by looking at the error rate (QBER).',
+    l9_close: 'You have seen that the eavesdropper introduces errors (25% if she intercepts everything) and that above 11% the key is discarded. In lesson 10 you will see what is real today and what is hype.',
+    l9_intro: 'Alice sends bits encoded in one of two "orientations" (bases Z or X) at random. Bob measures in a random basis too. They only keep the cases where they matched (≈ 50%). If an eavesdropper (Eve) measures along the way, in half the cases she uses the wrong basis and spoils it: errors appear in the key. With full interception, the expected error is 25%.',
+    l9_eve: 'Fraction Eve intercepts', l9_n: 'Qubits sent', l9_send: 'Send key',
+    l9_out: 'Sent {n} · intercepted {hit} · basis match {sift} (≈ {spc}%)<br>Errors in key: {err} of {sift} → <b>QBER = {qber}%</b><br>Expected: {exp}% · {verdict}',
+    l9_v_ok: 'Low QBER: key acceptable.', l9_v_warn: 'Anomalous QBER: suspicious, repeat.', l9_v_bad: 'QBER above ≈ 11%: key discarded, there is an eavesdropper or too much noise.',
+    l9_ej_txt: 'Increase Eve\'s fraction until QBER > 11% and press "Send key". Check: QBER > 11% after sending.',
+    l9_locked_ej: 'First press "Send key".',
+    l9_ok: 'Correct! With QBER > 11% the key is discarded: you have detected the eavesdropper.',
+    l9_bad: 'Not yet. QBER = {q}% ≤ 11%. Increase Eve\'s fraction and send again.',
+    l9_sol: 'Solution: with Eve intercepting more than 44% (e.g., 60% or 100%), the expected QBER exceeds 11% and the key is discarded.',
+    l9_threshold_title: 'QBER thresholds',
+    l9_threshold_txt: 'Real protocols add error correction and privacy amplification. The commonly cited tolerable error threshold is around 11%.',
+    l9_th1: 'QBER', l9_th2: 'Interpretation', l9_th3: 'Action',
+    l9_th_r1: '≤ 2%', l9_th_r1i: 'normal noise', l9_th_r1a: 'accept',
+    l9_th_r2: '2–11%', l9_th_r2i: 'high noise or partial eavesdropper', l9_th_r2a: 'repeat / review',
+    l9_th_r3: '> 11%', l9_th_r3i: 'eavesdropper or excessive noise', l9_th_r3a: 'discard',
+    l10_obj: 'By the end of this lesson you will have a timeline of quantum computing and you will know how to tell the most repeated myths apart from what physics actually says.',
+    l10_close: 'You have finished the course. Come back to any lesson whenever you want. And if something you have seen surprises you, the myths section is a good place to return to when you hear it again out there.',
+    l10_tl_title: 'Timeline',
+    l10_tl_intro: 'Milestones of quantum computing, with sources. Tap a milestone to see the detail.',
+    l10_myths_title: 'Myths and common errors',
+    l10_myths_intro: 'True or false? Choose, and I will explain why.',
+    l10_ej_txt: 'Answer all 6 myths correctly. When you have them all right, the exercise is complete.',
+    l10_locked_ej: 'First answer a myth.',
+    l10_ok: 'Correct! You answered all 6 myths correctly. You have finished the course.',
+    l10_bad: 'Not yet. You got {c} of 6. Go back to the ones you missed.',
+    l10_sol: 'Solution: 1-F, 2-T, 3-F, 4-F, 5-F, 6-F. Each myth has its explanation in the card and a link to the lesson where it is debunked.',
+    l10_v: 'True', l10_f: 'False',
+    l10_correct: '✓ Correct.', l10_wrong: '✗ Not exactly.'
+  }
+};
+let LANG = 'es', MODO = 'profesor';
+let PROG = { done: [] };
+let curLec = null;
+let Q1 = null, L1_LOG = [];
+let PHI = 0, L2_MOVED = false;
+let Q3 = null, L3_LOG = [];
+let L4_P = 0, L4_GAMES = { n: 0, wc: 0, wq: 0 }, L4_TBL = { A: [1, 1], B: [1, 1] };
+let L5_T = 0.3, L5_R = 1.0, L5_P = 0, L5_MOVED = false;
+let L6_CASE = '000', L6_MOVED = false;
+let L7_N = 2, L7_MARK = 0, L7_STATE = null, L7_ITER = 0, L7_PREP = true, L7_MOVED = false;
+let L8_THETA = 90, L8_PHI = 60, L8_CORR = true, L8_RESULT = null, L8_MOVED = false, L8_STEP = 0, L8_STEP_RESULT = 0;
+let L9_EVE = 0, L9_N = 4000, L9_RESULT = null, L9_MOVED = false;
+let L10_ANSWERED = [null, null, null, null, null, null];
+const L10_MYTHS = [
+  { id: 1,
+    t: { es: 'Un qubit en superposición guarda 0 y 1 a la vez, y al medir obtienes los dos valores.', en: 'A qubit in superposition stores 0 and 1 at the same time, and measuring gives you both values.' },
+    f: false,
+    why: { es: 'Al medir sale <b>uno solo</b>. El otro no se recupera. Antes de medir hay una flecha en la esfera de Bloch que fija probabilidades, pero no guarda dos datos utilizables.',
+           en: 'Measuring gives <b>only one</b>. The other is not recovered. Before measuring there is an arrow on the Bloch sphere that fixes probabilities, but it does not store two usable data.' },
+    link: 1 },
+  { id: 2,
+    t: { es: 'Al medir un qubit en superposición, se obtiene un solo resultado (0 o 1) con ciertas probabilidades.', en: 'Measuring a qubit in superposition gives a single result (0 or 1) with certain probabilities.' },
+    f: true,
+    why: { es: 'Correcto. La superposición fija las probabilidades, y medir colapsa a uno de los dos. Con muchas copias se ve la distribución.',
+           en: 'Correct. Superposition fixes the probabilities, and measuring collapses to one of the two. With many copies the distribution is visible.' },
+    link: 1 },
+  { id: 3,
+    t: { es: 'Dos qubits entrelazados permiten enviar mensajes más rápido que la luz.', en: 'Two entangled qubits allow sending messages faster than light.' },
+    f: false,
+    why: { es: 'Cada lado ve solo ruido hasta que compara con el otro por un canal clásico. No hay señal más rápida que la luz: el entrelazamiento correlaciona, no transmite.',
+           en: 'Each side sees only noise until it compares with the other over a classical channel. There is no faster-than-light signal: entanglement correlates, it does not transmit.' },
+    link: 3 },
+  { id: 4,
+    t: { es: 'El teletransporte cuántico mueve materia o personas.', en: 'Quantum teleportation moves matter or people.' },
+    f: false,
+    why: { es: 'Se mueve <b>el estado</b> de un qubit, no la materia. Además el original se destruye en el proceso: no es copiar, es mover. Y sin los 2 bits clásicos no funciona.',
+           en: 'It moves <b>the state</b> of a qubit, not matter. And the original is destroyed in the process: it is not copying, it is moving. And without the 2 classical bits it does not work.' },
+    link: 8 },
+  { id: 5,
+    t: { es: 'Con ruido, los ordenadores cuánticos no sirven para nada, porque no se pueden corregir.', en: 'With noise, quantum computers are useless because errors cannot be corrected.' },
+    f: false,
+    why: { es: 'Se corrigen. El código de repetición de 3 qubits ya reduce la probabilidad de error de p a 3p²−2p³. Los códigos reales son más complejos, pero el principio es el mismo.',
+           en: 'They are corrected. The 3-qubit repetition code already reduces the error probability from p to 3p²−2p³. Real codes are more complex, but the principle is the same.' },
+    link: 6 },
+  { id: 6,
+    t: { es: 'La cuántica cura enfermedades o manifiesta la realidad.', en: 'Quantum physics cures diseases or manifests reality.' },
+    f: false,
+    why: { es: 'Pseudociencia. La mecánica cuántica es una teoría física con ecuaciones y experimentos que se comprueban. No tiene nada que ver con la salud ni con el pensamiento positivo.',
+           en: 'Pseudoscience. Quantum mechanics is a physical theory with equations and experiments that are checked. It has nothing to do with health or positive thinking.' },
+    link: 1 }
+];
+
+function t(k) { return (I18N[LANG] && I18N[LANG][k]) || I18N.es[k] || k; }
+function fmt(tpl, o) { return String(tpl).replace(/\{(\w+)\}/g, (_, k) => o[k] !== undefined ? o[k] : ''); }
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function loadProg() { try { const p = JSON.parse(lsGet('cq.prog') || 'null'); if (p && Array.isArray(p.done)) PROG = p; } catch (e) {} }
+function saveProg() { lsSet('cq.prog', JSON.stringify(PROG)); }
+function setLang(l) { LANG = I18N[l] ? l : 'es'; lsSet('cq.lang', LANG); document.documentElement.lang = LANG; byId('lang_btn').textContent = '🌐 ' + LANG.toUpperCase(); renderHome(); if (curLec) openLec(curLec.id, true); }
+function langToggle() { setLang(LANG === 'es' ? 'en' : 'es'); }
+function setTema(m) { document.documentElement.setAttribute('data-theme', m); lsSet('cq.tema', m); byId('tema_btn').textContent = m === 'light' ? '☀️' : '🌙'; }
+function temaToggle() { const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; setTema(cur); }
+function setModo(m) { MODO = m; lsSet('cq.modo', m); document.body.classList.toggle('modo-alumno', m === 'alumno'); byId('modo_btn').textContent = m === 'alumno' ? '👩‍🎓' : '👨‍🏫'; }
+function modoToggle() { setModo(MODO === 'alumno' ? 'profesor' : 'alumno'); }
+function isUnlocked(id) { return true; } // sin candados
+function isDone(id) { return PROG.done.includes(id); }
+
+function renderHome() {
+  byId('intro').textContent = t('intro');
+  const n = PROG.done.length, T = LECCIONES.length;
+  byId('prog_bar').style.width = (100 * n / T) + '%';
+  byId('prog_txt').textContent = t('prog')(Math.min(n + 1, T), T);
+  byId('lessons').innerHTML = LECCIONES.map(L => {
+    const done = isDone(L.id), lock = !isUnlocked(L.id);
+    const state = done ? t('done') : lock ? t('locked') : (L.id === 1 ? t('start') : t('cont'));
+    return `<button class="lesson ${done ? 'done' : ''} ${lock ? 'locked' : ''}" ${lock ? 'disabled' : ''} data-click="openLec(${L.id})">
+      <span class="num">${done ? '✓' : L.id}</span>
+      <span class="meta"><b>${L.t[LANG] || L.t.es}</b><span>${state}</span></span>
+      <span class="go">${lock ? '🔒' : '→'}</span>
+    </button>`;
+  }).join('');
+}
+function goHome() { byId('leccion').classList.remove('on'); byId('home').classList.remove('off'); curLec = null; renderHome(); }
+
+function openLec(id, keep) {
+  const L = LECCIONES.find(x => x.id === id); if (!L) return;
+  curLec = L;
+  byId('home').classList.add('off'); byId('leccion').classList.add('on');
+  byId('lec_title').textContent = `${L.id}. ${L.t[LANG] || L.t.es}`;
+  byId('lec_obj').textContent = L.obj[LANG] || L.obj.es;
+  byId('lec_prog').textContent = `${L.id} / ${LECCIONES.length}`;
+  byId('lec_obj_lbl').textContent = t('obj');
+  byId('lec_ej_lbl').textContent = t('ej');
+  byId('lec_close_lbl').textContent = t('close');
+  byId('btn_check').textContent = t('check');
+  byId('btn_sol').textContent = t('sol');
+  byId('nav_prev').disabled = L.id === 1;
+  byId('nav_next').textContent = L.id === LECCIONES.length ? '✓' : t('next');
+  if (L.id === 1) renderL1();
+  else if (L.id === 2) renderL2();
+  else if (L.id === 3) renderL3();
+  else if (L.id === 4) renderL4();
+  else if (L.id === 5) renderL5();
+  else if (L.id === 6) renderL6();
+  else if (L.id === 7) renderL7();
+  else if (L.id === 8) renderL8();
+  else if (L.id === 9) renderL9();
+  else if (L.id === 10) renderL10();
+  if (!keep) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderL1() {
+  if (!Q1) { Q1 = mk(1); L1_LOG = []; }
+  byId('lec_obj').textContent = t('l1_obj'); byId('lec_ej_txt').textContent = t('l1_ej_txt'); byId('lec_close').textContent = t('l1_close');
+  byId('lec_body').innerHTML = `<div class="card"><p class="small">Un qubit es un sistema con dos resultados posibles al medir. Antes de medir, su estado es una flecha en la esfera de Bloch.</p><canvas id="bloch" width="220" height="220" role="img" aria-label="Esfera de Bloch"></canvas><div class="mono" id="q1estado"></div><div class="mono small" id="q1bloch"></div><div id="q1barras" style="margin-top:8px"></div><div class="row"><button data-click="q1g('H')">H</button><button data-click="q1g('X')">X</button><button data-click="q1g('Y')">Y</button><button data-click="q1g('Z')">Z</button><button class="ghost" data-click="q1reset()">${t('reset')}</button></div><div class="row"><button data-click="q1med(1)">${t('medir1')}</button><button data-click="q1med(1000)">${t('medirN')}</button></div><div class="mono" id="q1med" aria-live="polite"></div></div>`;
+  byId('lec_ej_box').innerHTML = ''; l1Render();
+}
+function drawBloch(v) { const cv = byId('bloch'); if (!cv) return; const c = cv.getContext('2d'), W = cv.width, H = cv.height, R = 80, cx = W/2, cy = H/2; c.clearRect(0, 0, W, H); const A = 0.55, T = 0.35; const pr = (x, y, z) => { const X1 = x*Math.cos(A) - y*Math.sin(A), Y1 = x*Math.sin(A) + y*Math.cos(A); const Y2 = Y1*Math.cos(T) - z*Math.sin(T), Z2 = Y1*Math.sin(T) + z*Math.cos(T); return [cx + R*X1, cy - R*Z2]; }; const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim(); c.strokeStyle = css('--line') || '#26304d'; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke(); c.beginPath(); for (let i = 0; i <= 64; i++) { const a = i/64*2*Math.PI, [x, y] = pr(Math.cos(a), Math.sin(a), 0); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); const axes = [['X', 1, 0, 0], ['Y', 0, 1, 0], ['|0⟩', 0, 0, 1], ['|1⟩', 0, 0, -1]]; c.fillStyle = css('--mut') || '#8b96b8'; c.font = '12px sans-serif'; for (const [n, x, y, z] of axes) { const [px, py] = pr(x, y, z); c.beginPath(); c.moveTo(cx, cy); c.lineTo(px, py); c.stroke(); c.fillText(n, px + 4, py - 4); } const [px, py] = pr(v[0], v[1], v[2]); c.strokeStyle = '#ff8a4c'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, cy); c.lineTo(px, py); c.stroke(); c.fillStyle = '#ff8a4c'; c.beginPath(); c.arc(px, py, 5, 0, 7); c.fill(); }
+function l1Render() { const s = Q1, p = probs(s), v = blochVec(s); byId('q1estado').textContent = `|ψ⟩ = ${fmtC(s.re[0], s.im[0])}|0⟩ + ${fmtC(s.re[1], s.im[1])}|1⟩`; byId('q1bloch').textContent = `Bloch (x, y, z) = (${v[0].toFixed(3)}, ${v[1].toFixed(3)}, ${v[2].toFixed(3)})`; byId('q1barras').innerHTML = p.map((x, i) => `<div class="small mono">|${i}⟩ P = ${x.toFixed(3)}</div><div class="barwrap"><div class="bar" style="width:${x*100}%"></div></div>`).join(''); drawBloch(v); }
+function fmtC(re, im) { const f = x => Math.abs(x) < 5e-10 ? 0 : x; re = f(re); im = f(im); if (Math.abs(im) < 5e-10) return re.toFixed(3); if (Math.abs(re) < 5e-10) return im.toFixed(3) + 'i'; return `(${re.toFixed(3)}${im >= 0 ? '+' : '−'}${Math.abs(im).toFixed(3)}i)`; }
+function q1g(op) { g1(Q1, 0, G[op]); L1_LOG.push(op); byId('q1med').textContent = ''; l1Render(); }
+function q1reset() { Q1 = mk(1); L1_LOG = []; byId('q1med').textContent = ''; byId('lec_ej_out').textContent = ''; l1Render(); }
+function q1med(n) { const p = probs(Q1); if (n === 1) { const r = sampleIdx(p); Q1 = mk(1); Q1.re[r] = 1; byId('q1med').textContent = fmt(t('l1_medir_1'), { r }); l1Render(); return; } let c = [0, 0]; for (let i = 0; i < n; i++) c[sampleIdx(p)]++; byId('q1med').textContent = fmt(t('l1_medir_n'), { n, c0: c[0], c1: c[1], p0: (100*c[0]/n).toFixed(1), p1: (100*c[1]/n).toFixed(1), t0: (100*p[0]).toFixed(1), t1: (100*p[1]).toFixed(1) }); }
+
+function renderL2() {
+  PHI = 0; L2_MOVED = false;
+  byId('lec_obj').textContent = t('l2_obj'); byId('lec_ej_txt').textContent = t('l2_ej_txt'); byId('lec_close').textContent = t('l2_close');
+  byId('lec_body').innerHTML = `<div class="card"><p class="small">Circuito: |0⟩ → <b>H</b> → <b>fase φ</b> → <b>H</b> → medir.</p><label class="small">${t('l2_fase')}: <b id="l2_phiv">0</b>°</label><input type="range" id="l2_phi" min="0" max="360" step="1" value="0" data-input="l2Slider(v)"><div class="mono big" id="l2_out" aria-live="polite"></div><canvas id="l2_cv" width="320" height="150"></canvas><p class="small">${t('l2_curva')}</p><div class="row"><button data-click="l2med()">${t('l2_medir')}</button><button class="ghost" data-click="l2Reset()">${t('reset')}</button></div><div class="mono small" id="l2_med"></div></div>`;
+  byId('lec_ej_box').innerHTML = ''; l2Render();
+}
+function l2Render() { const p0 = interf(PHI); const deg = Math.round(PHI * 180 / Math.PI); byId('l2_phiv').textContent = deg; byId('l2_out').innerHTML = `φ = ${deg}° · <b>${t('l2_p0')} = ${p0.toFixed(3)}</b><br><span class="small">${t('l2_moneda')}</span>`; byId('l2_phi').value = deg; drawL2Curve(deg, p0); }
+function drawL2Curve(deg, p0) { const cv = byId('l2_cv'); if (!cv) return; const c = cv.getContext('2d'), W = cv.width, H = cv.height, L = 30, B = 22, T = 10; c.clearRect(0, 0, W, H); const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim(); const X = a => L + (W - L - 8) * a / 360, Y = p => H - B - (H - B - T) * p; c.strokeStyle = css('--line'); c.lineWidth = 1; c.fillStyle = css('--mut'); c.font = '11px sans-serif'; [0, .5, 1].forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(W - 8, Y(v)); c.stroke(); c.fillText(v.toFixed(1), 2, Y(v) + 4); }); [0, 90, 180, 270, 360].forEach(a => c.fillText(a + '°', X(a) - 8, H - 6)); c.strokeStyle = css('--mut'); c.setLineDash([4, 4]); c.beginPath(); c.moveTo(L, Y(.5)); c.lineTo(W - 8, Y(.5)); c.stroke(); c.setLineDash([]); c.strokeStyle = '#7c5cff'; c.lineWidth = 2; c.beginPath(); for (let a = 0; a <= 360; a += 4) { const y = Y(interf(a * Math.PI / 180)); a ? c.lineTo(X(a), y) : c.moveTo(X(a), y); } c.stroke(); c.fillStyle = '#ff8a4c'; c.beginPath(); c.arc(X(deg), Y(p0), 5, 0, 7); c.fill(); }
+function l2Slider(v) { PHI = (+v) * Math.PI / 180; L2_MOVED = true; byId('l2_med').textContent = ''; l2Render(); }
+function l2Reset() { PHI = 0; L2_MOVED = false; byId('l2_med').textContent = ''; l2Render(); }
+function l2med() { const p0 = interf(PHI), p1 = 1 - p0, n = 1000; const s = mk(1); g1(s, 0, G.H); g1(s, 0, G.Rz(PHI)); g1(s, 0, G.H); const p = probs(s); let c = [0, 0]; for (let i = 0; i < n; i++) c[sampleIdx(p)]++; byId('l2_med').textContent = fmt(t('l2_medir_n'), { n, c0: c[0], c1: c[1], p0: (100*c[0]/n).toFixed(1), p1: (100*c[1]/n).toFixed(1), t0: (100*p0).toFixed(1), t1: (100*p1).toFixed(1) }); }
+
+function renderL3() {
+  if (!Q3) { Q3 = mk(2); L3_LOG = []; }
+  byId('lec_obj').textContent = t('l3_obj'); byId('lec_ej_txt').textContent = t('l3_ej_txt'); byId('lec_close').textContent = t('l3_close');
+  byId('lec_body').innerHTML = `<div class="card"><p class="small">Dos qubits empiezan en |00⟩. Aplica puertas y mira la <b>concurrencia</b>.</p><div class="mono" id="q3estado"></div><div id="q3barras" style="margin-top:8px"></div><div class="mono" id="q3conc" style="margin-top:6px"></div><div class="row"><button data-click="q3('H0')">H en q0</button><button data-click="q3('H1')">H en q1</button><button data-click="q3('CNOT')">CNOT q0→q1</button><button data-click="q3('X1')">X en q1</button><button class="ghost" data-click="q3reset()">${t('reset')}</button></div><div class="row"><button data-click="q3med()">${t('medir')}</button></div><div class="mono small" id="q3med"></div></div>`;
+  byId('lec_ej_box').innerHTML = ''; l3Render();
+}
+function q3(op) { if (op === 'H0') g1(Q3, 0, G.H); else if (op === 'H1') g1(Q3, 1, G.H); else if (op === 'CNOT') cnot(Q3, 0, 1); else if (op === 'X1') g1(Q3, 1, G.X); L3_LOG.push(op); byId('q3med').textContent = ''; l3Render(); }
+function q3reset() { Q3 = mk(2); L3_LOG = []; byId('q3med').textContent = ''; byId('lec_ej_out').textContent = ''; l3Render(); }
+function q3med() { const p = probs(Q3), n = 1000, L = ['00', '01', '10', '11']; let c = [0, 0, 0, 0]; for (let i = 0; i < n; i++) c[sampleIdx(p)]++; byId('q3med').textContent = `${n} medidas → ` + L.map((l, i) => `|${l}⟩: ${c[i]}`).join('   '); }
+function l3Render() { const s = Q3, p = probs(s), L = ['00', '01', '10', '11']; byId('q3estado').textContent = `|ψ⟩ = ${L.map((l, i) => `${fmtC(s.re[i], s.im[i])}|${l}⟩`).join(' + ')}`; byId('q3barras').innerHTML = p.map((x, i) => `<div class="small mono">|${L[i]}⟩ P = ${x.toFixed(3)}</div><div class="barwrap"><div class="bar" style="width:${x*100}%"></div></div>`).join(''); const c = concurrence(s); const cls = c < 1e-6 ? 'bad' : c > 0.999 ? 'ok' : 'warn'; const desc = c < 1e-6 ? t('l3_conc_0') : c > 0.999 ? t('l3_conc_1') : t('l3_conc_mid'); byId('q3conc').innerHTML = `<b>${t('l3_conc')} = ${c.toFixed(3)}</b> <span class="${cls}">${desc}</span>`; }
+
+function renderL4() {
+  L4_P = 0; L4_GAMES = { n: 0, wc: 0, wq: 0 }; L4_TBL = { A: [1, 1], B: [1, 1] };
+  byId('lec_obj').textContent = t('l4_obj'); byId('lec_ej_txt').textContent = t('l4_ej_txt'); byId('lec_close').textContent = t('l4_close');
+  byId('lec_body').innerHTML = `<div class="card"><p class="small">${t('l4_intro')}</p><h3>${t('l4_game_title')}</h3><p class="small">${t('l4_game_txt')}</p><div class="row"><button data-click="l4Play()">${t('l4_play')}</button><button class="ghost" data-click="l4ResetGames()">${t('l4_reset')}</button></div><div class="mono" id="l4_out"></div></div><div class="card"><h3>${t('l4_spy_title')}</h3><p class="small">${t('l4_spy_txt')}</p><div class="row"><label class="small">${t('l4_a0')} <select id="l4_a0" data-change="l4TblChange()"><option value="1">0</option><option value="-1">1</option></select></label><label class="small">${t('l4_a1')} <select id="l4_a1" data-change="l4TblChange()"><option value="1">0</option><option value="-1">1</option></select></label><label class="small">${t('l4_b0')} <select id="l4_b0" data-change="l4TblChange()"><option value="1">0</option><option value="-1">1</option></select></label><label class="small">${t('l4_b1')} <select id="l4_b1" data-change="l4TblChange()"><option value="1">0</option><option value="-1">1</option></select></label></div><div class="row"><button data-click="l4All16()">${t('l4_all16')}</button></div><div class="mono small" id="l4_tbl_out"></div></div><div class="card"><h3>${t('l4_ruido')}</h3><p class="small">${t('l4_slider_note')}</p><label class="small">p = <b id="l4_pv">0.00</b></label><input type="range" id="l4_p" min="0" max="0.5" step="0.01" value="0" data-input="l4Slider(v)"><div class="mono small" id="l4_ruido_out"></div></div>`;
+  byId('lec_ej_box').innerHTML = ''; byId('l4_a0').value = String(L4_TBL.A[0]); byId('l4_a1').value = String(L4_TBL.A[1]); byId('l4_b0').value = String(L4_TBL.B[0]); byId('l4_b1').value = String(L4_TBL.B[1]); l4Render();
+}
+function l4Render() { const n = L4_GAMES.n; if (n === 0) byId('l4_out').innerHTML = '<span class="small">Pulsa «Jugar 100 rondas» para empezar.</span>'; else { const pc = x => (100 * x).toFixed(1) + ' %'; const wc = L4_GAMES.wc / n, wq = L4_GAMES.wq / n, d = 100 * (wq - wc); byId('l4_out').innerHTML = fmt(t('l4_spy_win'), { wc: L4_GAMES.wc, n, pc: pc(wc) }) + '<br>' + fmt(t('l4_q_win'), { wq: L4_GAMES.wq, n, pc: pc(wq) }) + '<br>' + (d > 0.1 ? `<b>${fmt(t('l4_advantage'), { d: d.toFixed(1) })}</b>` : t('l4_no_advantage')); } const win = lhvWin(l4Table()); byId('l4_tbl_out').innerHTML = `Gana el ${(100 * win).toFixed(0)} % de las rondas con esta tabla.`; byId('l4_pv').textContent = L4_P.toFixed(2); const S = chshExact('bell', ANG.opt, L4_P).S; byId('l4_ruido_out').innerHTML = fmt(t('l4_s'), { s: S.toFixed(4) }) + '<br><span class="small">' + t('l4_ruido_note') + '</span>'; }
+function l4Table() { return { A: [+byId('l4_a0').value, +byId('l4_a1').value], B: [+byId('l4_b0').value, +byId('l4_b1').value] }; }
+function l4TblChange() { L4_TBL = l4Table(); l4Render(); byId('lec_ej_out').textContent = ''; }
+function l4Play() { const r = chshGame('bell', L4_P, 100, Math.random, l4Table()); L4_GAMES.n += 100; L4_GAMES.wc += r.wc; L4_GAMES.wq += r.wq; l4Render(); }
+function l4ResetGames() { L4_GAMES = { n: 0, wc: 0, wq: 0 }; byId('lec_ej_out').textContent = ''; l4Render(); }
+function l4Slider(v) { L4_P = +v; l4Render(); }
+function l4All16() { let html = '<table class="small"><tr><th>A(0),A(1)</th><th>B(0),B(1)</th><th>Gana</th></tr>'; const rows = LHV16.map(tb => { const win = lhvWin(tb); const b = v => v === 1 ? 0 : 1; return { a: `(${b(tb.A[0])},${b(tb.A[1])})`, bb: `(${b(tb.B[0])},${b(tb.B[1])})`, win }; }).sort((x, y) => y.win - x.win); for (const r of rows) html += `<tr><td>${r.a}</td><td>${r.bb}</td><td>${(100 * r.win).toFixed(0)} %${r.win >= 0.75 ? ' ← máximo' : ''}</td></tr>`; html += '</table>'; byId('l4_tbl_out').innerHTML = html; }
+
+function renderL5() {
+  L5_T = 0.3; L5_R = 1.0; L5_P = 0; L5_MOVED = false;
+  byId('lec_obj').textContent = t('l5_obj'); byId('lec_ej_txt').textContent = t('l5_ej_txt'); byId('lec_close').textContent = t('l5_close');
+  byId('lec_body').innerHTML = `<div class="card"><p class="small">${t('l5_intro')}</p><label class="small">${t('l5_t1')}: <b id="l5_tv">0.30</b></label><input type="range" id="l5_t" min="0" max="3" step="0.05" value="0.3" data-input="l5Slider()"><label class="small">${t('l5_t2')}: <b id="l5_rv">1.00</b></label><input type="range" id="l5_r" min="0.1" max="2" step="0.05" value="1" data-input="l5Slider()"><label class="small">${t('l5_p')}: <b id="l5_pv">0.00</b></label><input type="range" id="l5_p" min="0" max="0.3" step="0.01" value="0" data-input="l5Slider()"><p class="small">${t('l5_slider_note')}</p><canvas id="l5_cv" width="320" height="150"></canvas><p class="small">${t('l5_decay')}</p><div class="mono" id="l5_out"></div></div><details><summary>${t('l5_tabla')}</summary><table class="small"><tr><th>${t('l5_th1')}</th><th>${t('l5_th2')}</th><th>${t('l5_th3')}</th><th>${t('l5_th4')}</th></tr><tr><td>Superconductor</td><td>≈ 100 µs</td><td>&lt; 1 µs</td><td>≈ 10³</td></tr><tr><td>Ion atrapado</td><td>T2* ≈ 50 s</td><td>1–100 µs</td><td>≈ 10⁶</td></tr><tr><td>Rydberg</td><td>—</td><td>—</td><td>≈ 200</td></tr></table></details>`;
+  byId('lec_ej_box').innerHTML = ''; l5Render();
+}
+function l5Render() { byId('l5_tv').textContent = L5_T.toFixed(2); byId('l5_rv').textContent = L5_R.toFixed(2); byId('l5_pv').textContent = L5_P.toFixed(2); const q = noiseParams(L5_T, L5_R), S = horodecki(noisyBell(q.gam, q.lam, L5_P)).S; const vcls = S > 2 + 1e-9 ? 'ok' : 'warn'; const vtxt = S > 2 + 1e-9 ? t('l5_viola') : t('l5_no_viola'); const cross = crossT(tt => horodecki(noisyBell(noiseParams(tt, L5_R).gam, noiseParams(tt, L5_R).lam, L5_P)).S, 0, 5); byId('l5_out').innerHTML = fmt(t('l5_s'), { s: S.toFixed(4) }) + ` <span class="${vcls}">${vtxt}</span><br>` + (cross === null ? '' : `<span class="small">${fmt(t('l5_cross'), { t: cross.toFixed(3) })}</span><br>`) + `<span class="small">γ = ${q.gam.toFixed(3)} · λ = ${q.lam.toFixed(3)}</span>`; drawL5Curve(); }
+function drawL5Curve() { const cv = byId('l5_cv'); if (!cv) return; const c = cv.getContext('2d'), W = cv.width, H = cv.height, L = 30, B = 22, T = 10, tmax = 3; c.clearRect(0, 0, W, H); const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim(); const X = x => L + (W - L - 8) * x / tmax, Y = v => H - B - (H - B - T) * v; c.strokeStyle = css('--line'); c.lineWidth = 1; c.fillStyle = css('--mut'); c.font = '11px sans-serif'; [0, .5, 1].forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(W - 8, Y(v)); c.stroke(); c.fillText(v.toFixed(1), 2, Y(v) + 4); }); [0, 1, 2, 3].forEach(x => c.fillText(String(x), X(x) - 3, H - 6)); c.strokeStyle = css('--mut'); c.beginPath(); c.moveTo(X(L5_T), Y(0)); c.lineTo(X(L5_T), Y(1)); c.stroke(); const line = (f, col, dash) => { c.strokeStyle = col; c.lineWidth = 2; c.setLineDash(dash); c.beginPath(); for (let k = 0; k <= 60; k++) { const tt = tmax * k / 60, y = Y(f(decayCurves(tt, L5_R))); k ? c.lineTo(X(tt), y) : c.moveTo(X(tt), y); } c.stroke(); c.setLineDash([]); }; line(d => d.pop, '#7c5cff', []); line(d => d.coh, '#ff8a4c', [6, 4]); }
+function l5Slider() { L5_T = +byId('l5_t').value; L5_R = +byId('l5_r').value; L5_P = +byId('l5_p').value; L5_MOVED = true; byId('lec_ej_out').textContent = ''; l5Render(); }
+
+function renderL6() {
+  L6_CASE = '000'; L6_MOVED = false;
+  byId('lec_obj').textContent = t('l6_obj'); byId('lec_ej_txt').textContent = t('l6_ej_txt'); byId('lec_close').textContent = t('l6_close');
+  byId('lec_body').innerHTML = `<div class="card"><p class="small">${t('l6_intro')}</p><h3>${t('l6_case')}</h3><div class="row"><select id="l6_case" data-change="l6Change()"><option value="000">${t('l6_none')}</option><option value="100">${t('l6_e0')}</option><option value="010">${t('l6_e1')}</option><option value="001">${t('l6_e2')}</option><option value="110">${t('l6_e01')}</option><option value="111">${t('l6_e012')}</option></select></div><div id="l6_out" class="mono small" style="margin-top:8px"></div><p class="small">${t('l6_prob_txt')}</p></div>`;
+  byId('lec_ej_box').innerHTML = ''; l6Render();
+}
+function l6Change() { L6_CASE = byId('l6_case').value; L6_MOVED = true; byId('lec_ej_out').textContent = ''; l6Render(); }
+function l6Render() { const err = L6_CASE.split('').map(Number); const r = bitflip(err); byId('l6_out').innerHTML = fmt(t('l6_syn'), { s1: r.s1, s2: r.s2 }) + ' → ' + (r.fix >= 0 ? fmt(t('l6_fix'), { fix: r.fix }) : t('l6_nofix')) + '<br>' + fmt(t('l6_fid'), { f: r.F.toFixed(4) }) + ' ' + (r.F > 0.999999 ? `<span class="ok">${t('l6_ok')}</span>` : `<span class="bad">${t('l6_bad')}</span>`); }
+
+function renderL7() {
+  L7_N = 2; L7_MARK = 0; L7_ITER = 0; L7_PREP = true; L7_MOVED = false; L7_STATE = groverInit(2);
+  byId('lec_obj').textContent = t('l7_obj'); byId('lec_ej_txt').textContent = t('l7_ej_txt'); byId('lec_close').textContent = t('l7_close');
+  byId('lec_body').innerHTML = `<div class="card"><p class="small">${t('l7_intro')}</p><div class="row"><label class="small">${t('l7_qubits')} <select id="l7_n" data-change="l7ChangeN()"><option value="2">2</option><option value="3">3</option></select></label><label class="small">${t('l7_mark')} <select id="l7_mark" data-change="l7ChangeMark()"></select></label></div><div class="row"><button data-click="l7H()">${t('l7_h')}</button><button data-click="l7Orac()">${t('l7_orac')}</button><button data-click="l7Diff()">${t('l7_diff')}</button><button class="ghost" data-click="l7Reset()">${t('reset')}</button></div><div class="row"><button data-click="l7Iter()">2+3 · ${t('l7_iter')}</button></div><div class="mono big" id="l7_out"></div><div id="l7_bars" style="margin-top:8px"></div><p class="small">${t('l7_bars_legend')}</p><canvas id="l7_cv" width="320" height="150"></canvas><p class="small">${t('l7_curve_legend')}</p></div>`;
+  byId('lec_ej_box').innerHTML = ''; l7FillMarks(); l7Render();
+}
+function l7FillMarks() { const N = 1 << L7_N, sel = byId('l7_mark'); if (!sel) return; sel.innerHTML = Array.from({ length: N }, (_, i) => `<option value="${i}">|${i.toString(2).padStart(L7_N, '0')}⟩</option>`).join(''); sel.value = String(L7_MARK); }
+function l7ChangeN() { L7_N = +byId('l7_n').value; L7_MARK = 0; L7_ITER = 0; L7_PREP = true; L7_MOVED = false; L7_STATE = groverInit(L7_N); l7FillMarks(); l7Render(); }
+function l7ChangeMark() { L7_MARK = +byId('l7_mark').value; L7_MOVED = true; byId('lec_ej_out').textContent = ''; l7Render(); }
+function l7H() { L7_STATE = groverInit(L7_N); L7_ITER = 0; L7_PREP = true; L7_MOVED = true; byId('lec_ej_out').textContent = ''; l7Render(); }
+function l7Orac() { if (!L7_PREP) return; groverOracle(L7_STATE, L7_MARK); L7_MOVED = true; l7Render(); }
+function l7Diff() { if (!L7_PREP) return; groverDiff(L7_STATE); L7_ITER++; L7_MOVED = true; byId('lec_ej_out').textContent = ''; l7Render(); }
+function l7Iter() { if (!L7_PREP) return; groverOracle(L7_STATE, L7_MARK); groverDiff(L7_STATE); L7_ITER++; L7_MOVED = true; byId('lec_ej_out').textContent = ''; l7Render(); }
+function l7Reset() { L7_STATE = mk(L7_N); L7_ITER = 0; L7_PREP = false; L7_MOVED = true; byId('lec_ej_out').textContent = ''; l7Render(); }
+function l7Render() { const p = probs(L7_STATE), markP = p[L7_MARK], kopt = groverOpt(L7_N); const mean = groverMean(L7_STATE); const L = Array.from({ length: 1 << L7_N }, (_, i) => i.toString(2).padStart(L7_N, '0')); byId('l7_out').innerHTML = fmt(t('l7_out'), { p: markP.toFixed(3), k: L7_ITER, kopt }); byId('l7_bars').innerHTML = L.map((l, i) => { const a = L7_STATE.re[i]; const w = Math.min(Math.abs(a), 1) * 50; const isMark = i === L7_MARK; return `<div class="small mono">${isMark ? '🎯 ' : ''}|${l}⟩ amp=${a >= 0 ? '+' : '−'}${Math.abs(a).toFixed(3)} P=${p[i].toFixed(3)}</div><div class="barwrap" style="height:16px"><div style="position:absolute;left:50%;top:0;width:1px;height:100%;background:var(--line)"></div><div style="position:absolute;top:2px;height:12px;background:${a >= 0 ? 'var(--ac)' : 'var(--ac2)'};${a >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`}"></div><div style="position:absolute;top:0;height:100%;width:2px;background:#ffd24d;left:calc(50% + ${mean*50}%)"></div></div>`; }).join(''); l7Curve(); }
+function l7Curve() { const cv = byId('l7_cv'); if (!cv) return; const c = cv.getContext('2d'), W = cv.width, H = cv.height, L = 30, B = 22, T = 10; const kopt = groverOpt(L7_N), kmax = Math.max(2*kopt+2, 6); const curve = groverCurve(L7_N, L7_MARK, kmax); c.clearRect(0, 0, W, H); const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim(); const X = k => L + (W - L - 8) * k / kmax, Y = p => H - B - (H - B - T) * p; c.strokeStyle = css('--line'); c.lineWidth = 1; c.fillStyle = css('--mut'); c.font = '11px sans-serif'; [0, .5, 1].forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(W - 8, Y(v)); c.stroke(); c.fillText(v.toFixed(1), 2, Y(v) + 4); }); for (let k = 0; k <= kmax; k++) c.fillText(String(k), X(k) - 3, H - 6); c.strokeStyle = '#35d39a'; c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(kopt), Y(0)); c.lineTo(X(kopt), Y(1)); c.stroke(); c.setLineDash([]); c.strokeStyle = '#7c5cff'; c.lineWidth = 2; c.beginPath(); for (let k = 0; k <= kmax; k++) { const y = Y(curve[k]); k ? c.lineTo(X(k), y) : c.moveTo(X(k), y); } c.stroke(); const curP = probs(L7_STATE)[L7_MARK]; c.fillStyle = '#ff8a4c'; c.beginPath(); c.arc(X(Math.min(L7_ITER, kmax)), Y(curP), 5, 0, 7); c.fill(); }
+
+function renderL8() {
+  L8_THETA = 90; L8_PHI = 60; L8_CORR = true; L8_RESULT = null; L8_MOVED = false; L8_STEP = 0; L8_STEP_RESULT = 0;
+  byId('lec_obj').textContent = t('l8_obj'); byId('lec_ej_txt').textContent = t('l8_ej_txt'); byId('lec_close').textContent = t('l8_close');
+  byId('lec_body').innerHTML = `<div class="card"><p class="small">${t('l8_intro')}</p><label class="small">${t('l8_theta')}: <b id="l8_tv">90</b>°</label><input type="range" id="l8_t" min="0" max="180" step="5" value="90" data-input="l8Slider()"><label class="small">${t('l8_phi')}: <b id="l8_pv">60</b>°</label><input type="range" id="l8_p" min="0" max="360" step="5" value="60" data-input="l8Slider()"><div class="row"><label class="small"><input type="checkbox" id="l8_corr" checked data-change="l8CorrChange()"> ${t('l8_corr')}</label></div><div class="row"><button data-click="l8Tel()">${t('l8_tel')}</button><button data-click="l8All4()">${t('l8_all4')}</button><button class="ghost" data-click="l8Reset()">${t('l8_reset')}</button></div><div class="mono" id="l8_out"></div></div><div class="card"><h3>Paso a paso</h3><div class="row"><button class="ghost" data-click="l8Prev()">${t('l8_prev')}</button><button data-click="l8Next()">${t('l8_next')}</button><button class="ghost" data-click="l8StepReset()">Reset</button></div><div id="l8_step_out" style="margin-top:8px"></div></div>`;
+  byId('lec_ej_box').innerHTML = ''; l8Render(); l8StepRender();
+}
+function l8Slider() { L8_THETA = +byId('l8_t').value; L8_PHI = +byId('l8_p').value; byId('l8_tv').textContent = L8_THETA; byId('l8_pv').textContent = L8_PHI; L8_RESULT = null; L8_MOVED = true; byId('lec_ej_out').textContent = ''; l8Render(); l8StepRender(); }
+function l8CorrChange() { L8_CORR = byId('l8_corr').checked; L8_RESULT = null; L8_MOVED = true; byId('lec_ej_out').textContent = ''; l8Render(); }
+function l8Tel() { const a = L8_THETA * Math.PI / 180, ph = L8_PHI * Math.PI / 180; L8_RESULT = teleport(a, ph, L8_CORR); L8_MOVED = true; l8Render(); }
+function l8All4() { const a = L8_THETA * Math.PI / 180, ph = L8_PHI * Math.PI / 180; const out = []; for (let r = 0; r < 4; r++) out.push(teleport(a, ph, L8_CORR, r)); L8_RESULT = { all4: out }; L8_MOVED = true; l8Render(); }
+function l8Reset() { L8_THETA = 90; L8_PHI = 60; L8_CORR = true; L8_RESULT = null; L8_MOVED = false; byId('l8_t').value = 90; byId('l8_p').value = 60; byId('l8_tv').textContent = 90; byId('l8_pv').textContent = 60; byId('l8_corr').checked = true; byId('lec_ej_out').textContent = ''; l8Render(); }
+function l8Render() { const out = byId('l8_out'); if (!L8_RESULT) { out.innerHTML = '<span class="small">Ajusta θ y φ, decide si quieres correcciones, y pulsa «Teletransportar».</span>'; return; } if (L8_RESULT.all4) { const rows = L8_RESULT.all4.map((r, i) => `<div class="mono small">m0m1=${(r.r >> 1)}${(r.r & 1)} (P=${r.pm[r.r].toFixed(2)}): F = ${r.F.toFixed(6)} ${r.F > 1 - 1e-9 ? '<span class="ok">✓</span>' : '<span class="warn">✗</span>'}</div>`).join(''); out.innerHTML = `<b>4 resultados posibles${L8_CORR ? ' (con correcciones)' : ' (sin correcciones)'}:</b><br>${rows}`; return; } const r = L8_RESULT; out.innerHTML = `m0=${r.m0}, m1=${r.m1} · ${t('l8_corr')}: ${L8_CORR ? 'sí' : 'no'}<br><b>${fmt(t('l8_fid'), { f: r.F.toFixed(6) })}</b> ` + (r.F > 1 - 1e-9 ? `<span class="ok">${t('l8_ok_fid')}</span>` : `<span class="warn">${t('l8_bad_fid')}</span>`); }
+function l8StepReset() { L8_STEP = 0; L8_STEP_RESULT = 0; l8StepRender(); }
+function l8Prev() { if (L8_STEP > 0) L8_STEP--; l8StepRender(); }
+function l8Next() { if (L8_STEP >= 7) return; if (L8_STEP === 4) L8_STEP_RESULT = Math.floor(Math.random() * 4); L8_STEP++; l8StepRender(); }
+function l8StepRender() { const out = byId('l8_step_out'); if (!out) return; const a = L8_THETA * Math.PI / 180, ph = L8_PHI * Math.PI / 180; const s = telSteps(a, ph, L8_STEP, L8_STEP_RESULT); const L = ['000', '001', '010', '011', '100', '101', '110', '111']; const titles = t('l8_steps_titles'), whys = t('l8_steps_why'); let ketStr = ''; for (let i = 0; i < 8; i++) { const re = s.re[i], im = s.im[i]; if (Math.abs(re) < 1e-6 && Math.abs(im) < 1e-6) continue; ketStr += `${fmtC(re, im)}|${L[i]}⟩ + `; } ketStr = ketStr.replace(/ \+ $/, '') || '0'; let fid = ''; if (L8_STEP >= 5) { const f = telFid(s, L8_STEP_RESULT, a, ph); fid = `<br><b>${fmt(t('l8_fid'), { f: f.toFixed(6) })}</b> ` + (f > 1 - 1e-9 ? `<span class="ok">${t('l8_ok_fid')}</span>` : `<span class="warn">${t('l8_bad_fid')}</span>`); } out.innerHTML = `<div class="step-box"><span class="step-num">${t('l8_step')} ${L8_STEP}/7</span><b>${titles[L8_STEP]}</b><p class="small">${whys[L8_STEP]}</p><div class="ket">${ketStr}</div>${L8_STEP >= 5 ? `<p class="small">${t('l8_corr')}: ${L8_STEP_RESULT >> 1 === 1 ? 'm0=1' : 'm0=0'}, ${L8_STEP_RESULT & 1 === 1 ? 'm1=1' : 'm1=0'}</p>` : ''}${fid}</div>`; }
+
+function renderL9() {
+  L9_EVE = 0; L9_N = 4000; L9_RESULT = null; L9_MOVED = false;
+  byId('lec_obj').textContent = t('l9_obj'); byId('lec_ej_txt').textContent = t('l9_ej_txt'); byId('lec_close').textContent = t('l9_close');
+  byId('lec_body').innerHTML = `<div class="card"><p class="small">${t('l9_intro')}</p><label class="small">${t('l9_eve')}: <b id="l9_ev">0</b> %</label><input type="range" id="l9_e" min="0" max="100" step="5" value="0" data-input="l9Slider()"><label class="small">${t('l9_n')}: <select id="l9_n" data-change="l9ChangeN()"><option>1000</option><option selected>4000</option><option>20000</option></select></label><div class="row"><button data-click="l9Send()">${t('l9_send')}</button></div><div class="mono" id="l9_out" aria-live="polite"></div></div><details><summary>${t('l9_threshold_title')}</summary><p class="small">${t('l9_threshold_txt')}</p><table class="small"><tr><th>${t('l9_th1')}</th><th>${t('l9_th2')}</th><th>${t('l9_th3')}</th></tr><tr><td>${t('l9_th_r1')}</td><td>${t('l9_th_r1i')}</td><td>${t('l9_th_r1a')}</td></tr><tr><td>${t('l9_th_r2')}</td><td>${t('l9_th_r2i')}</td><td>${t('l9_th_r2a')}</td></tr><tr><td>${t('l9_th_r3')}</td><td>${t('l9_th_r3i')}</td><td>${t('l9_th_r3a')}</td></tr></table></details>`;
+  byId('lec_ej_box').innerHTML = ''; l9Render();
+}
+function l9Slider() { L9_EVE = +byId('l9_e').value / 100; byId('l9_ev').textContent = byId('l9_e').value; L9_MOVED = true; byId('lec_ej_out').textContent = ''; }
+function l9ChangeN() { L9_N = +byId('l9_n').value; L9_RESULT = null; l9Render(); }
+function l9Send() { L9_RESULT = bb84(L9_N, L9_EVE, Math.random); L9_MOVED = true; l9Render(); }
+function l9Render() { const out = byId('l9_out'); if (!L9_RESULT) { out.innerHTML = '<span class="small">Ajusta la fracción de Eve y pulsa «Enviar clave».</span>'; return; } const r = L9_RESULT; const q = 100 * r.qber; const exp = 25 * L9_EVE; const spc = 100 * r.sift / r.n; let verdict, vcls; if (q > 11) { verdict = t('l9_v_bad'); vcls = 'bad'; } else if (q > 2) { verdict = t('l9_v_warn'); vcls = 'warn'; } else { verdict = t('l9_v_ok'); vcls = 'ok'; } out.innerHTML = fmt(t('l9_out'), { n: r.n, hit: r.hit, sift: r.sift, spc: spc.toFixed(1), err: r.err, qber: q.toFixed(1), exp: exp.toFixed(1), verdict: `<span class="${vcls}">${verdict}</span>` }); }
+
+function renderL10() {
+  L10_ANSWERED = [null, null, null, null, null, null];
+  byId('lec_obj').textContent = t('l10_obj'); byId('lec_ej_txt').textContent = t('l10_ej_txt'); byId('lec_close').textContent = t('l10_close');
+  const tl = [
+    { y: 1900, t: { es: 'Planck y el cuanto', en: 'Planck and the quantum' },
+      p: { es: 'La energía se intercambia en paquetes discretos. Es el punto de partida.', en: 'Energy is exchanged in discrete packets. The starting point.' },
+      u: 'https://www.nobelprize.org/prizes/physics/1918/summary/' },
+    { y: 1925, t: { es: 'Heisenberg y Schrödinger', en: 'Heisenberg and Schrödinger' },
+      p: { es: 'Mecánica matricial y ecuación de ondas: dos formulaciones equivalentes.', en: 'Matrix mechanics and wave equation: two equivalent formulations.' },
+      u: 'https://www.nobelprize.org/prizes/physics/1932/summary/' },
+    { y: 1935, t: { es: 'EPR y el gato', en: 'EPR and the cat' },
+      p: { es: 'Einstein, Podolsky y Rosen cuestionan la completitud; Schrödinger propone el gato.', en: 'Einstein, Podolsky and Rosen question completeness; Schrödinger proposes the cat.' },
+      u: 'https://doi.org/10.1103/PhysRev.47.777' },
+    { y: 1964, t: { es: 'Desigualdad de Bell', en: "Bell's inequality" },
+      p: { es: 'Separa lo local de lo cuántico. Base de todos los tests experimentales posteriores.', en: 'Separates local from quantum. Basis of all subsequent experimental tests.' },
+      u: 'https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195' },
+    { y: 1982, t: { es: 'Aspect y los primeros tests', en: 'Aspect and the first tests' },
+      p: { es: 'Primeras violaciones experimentales de la desigualdad de Bell con fotones.', en: "First experimental violations of Bell's inequality with photons." },
+      u: 'https://doi.org/10.1103/PhysRevLett.49.91' },
+    { y: 1994, t: { es: 'Algoritmo de Shor', en: "Shor's algorithm" },
+      p: { es: 'Factorización con QFT. Rompería RSA si hubiera hardware suficiente.', en: 'Factorization with QFT. Would break RSA if there were enough hardware.' },
+      u: 'https://arxiv.org/abs/quant-ph/9508027' },
+    { y: 1996, t: { es: 'Algoritmo de Grover', en: "Grover's algorithm" },
+      p: { es: 'Búsqueda en O(√N). La ventaja cuadrática que has visto en la lección 7.', en: 'Search in O(√N). The quadratic advantage you saw in lesson 7.' },
+      u: 'https://arxiv.org/abs/quant-ph/9605043' },
+    { y: 2001, t: { es: 'Primer Shor experimental', en: 'First experimental Shor' },
+      p: { es: 'IBM factoriza 15 = 3 × 5 con 7 qubits. Demostración de principio, no un ataque real.', en: 'IBM factors 15 = 3 × 5 with 7 qubits. Proof of principle, not a real attack.' },
+      u: 'https://doi.org/10.1038/414883a' },
+    { y: 2015, t: { es: 'Bell sin lagunas', en: 'Loophole-free Bell' },
+      p: { es: 'Hensen et al., 1,3 km entre detectores. Cierra las objeciones de detección.', en: 'Hensen et al., 1.3 km between detectors. Closes the detection loopholes.' },
+      u: 'https://arxiv.org/abs/1508.05949' },
+    { y: 2019, t: { es: 'Supremacía cuántica (con matiz)', en: 'Quantum supremacy (with caveat)' },
+      p: { es: 'Google con 53 qubits. IBM respondió con un método clásico más rápido que el original, así que la ventaja fue temporal, no absoluta.', en: 'Google with 53 qubits. IBM replied with a classical method faster than the original, so the advantage was temporary, not absolute.' },
+      u: 'https://doi.org/10.1038/s41586-019-1666-5' },
+    { y: 2022, t: { es: 'Nobel a Aspect, Clauser y Zeilinger', en: 'Nobel to Aspect, Clauser and Zeilinger' },
+      p: { es: 'Por los experimentos con fotones entrelazados y la violación de las desigualdades de Bell.', en: 'For experiments with entangled photons and the violation of Bell inequalities.' },
+      u: 'https://www.nobelprize.org/prizes/physics/2022/press-release/' },
+    { y: 2024, t: { es: 'Superficie por debajo del umbral', en: 'Surface code below threshold' },
+      p: { es: 'Google muestra que el error lógico baja al aumentar el tamaño del código.', en: 'Google shows that the logical error drops as the code grows.' },
+      u: 'https://arxiv.org/abs/2408.13687' }
+  ];
+  byId('lec_body').innerHTML = `
+    <div class="card">
+      <h3>${t('l10_tl_title')}</h3>
+      <p class="small">${t('l10_tl_intro')}</p>
+      <div class="tl">
+        ${tl.map(e => `<details class="tl-item">
+          <summary><b>${e.y}</b> · ${e.t[LANG] || e.t.es}</summary>
+          <p class="small">${e.p[LANG] || e.p.es} <a href="${e.u}" target="_blank" rel="noopener">Fuente</a></p>
+        </details>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <h3>${t('l10_myths_title')}</h3>
+      <p class="small">${t('l10_myths_intro')}</p>
+      <div id="l10_myths"></div>
+    </div>`;
+  byId('lec_ej_box').innerHTML = '';
+  l10RenderMyths();
+}
+function l10RenderMyths() {
+  const box = byId('l10_myths'); if (!box) return;
+  box.innerHTML = L10_MYTHS.map(m => {
+    const ans = L10_ANSWERED[m.id - 1];
+    const tx = m.t[LANG] || m.t.es, wy = m.why[LANG] || m.why.es;
+    let fb = '';
+    if (ans !== null) {
+      const ok = ans === m.f;
+      const head = ok ? t('l10_correct') : t('l10_wrong');
+      fb = `<div class="fb ${ok ? 'ok' : 'bad'}">${head} ${wy} <a href="#" data-click="openLec(${m.link})">Lección ${m.link}</a></div>`;
+    }
+    return `<div class="myth">
+      <p style="margin:0 0 6px"><b>${m.id}.</b> ${tx}</p>
+      <div class="row">
+        <button data-click="l10Answer(${m.id}, true)" ${ans !== null ? 'disabled' : ''}>${t('l10_v')}</button>
+        <button data-click="l10Answer(${m.id}, false)" ${ans !== null ? 'disabled' : ''}>${t('l10_f')}</button>
+      </div>
+      ${fb}
+    </div>`;
+  }).join('');
+}
+function l10Answer(id, said) {
+  if (L10_ANSWERED[id - 1] !== null) return;
+  L10_ANSWERED[id - 1] = said;
+  byId('lec_ej_out').textContent = '';
+  l10RenderMyths();
+}
+function l10Count() { return L10_ANSWERED.filter((a, i) => a !== null && a === L10_MYTHS[i].f).length; }
+
+function checkEj() {
+  if (!curLec) return;
+  const out = byId('lec_ej_out');
+  if (curLec.id === 1) { const f = retoFid(1, L1_LOG.map(op => ({ g: op, q: 0 })), [[0,0],[1,0]]); if (f > 1 - 1e-9) { out.className = 'small ok'; out.textContent = t('l1_ok'); } else { out.className = 'small bad'; out.textContent = t('l1_bad') + ' ' + (L1_LOG.length === 0 ? t('l1_locked_ej') : ''); } }
+  else if (curLec.id === 2) { 
+    const slider = byId('l2_phi');
+    const deg = slider ? +slider.value : Math.round(PHI * 180 / Math.PI);
+    const p0 = interf(deg * Math.PI / 180);
+    if (p0 < 0.001 || Math.abs(deg % 360 - 180) < 2) { out.className = 'small ok'; out.textContent = t('l2_ok'); } 
+    else { out.className = 'small bad'; out.textContent = t('l2_bad') + ' ' + (L2_MOVED ? '' : t('l2_locked_ej')); } 
+  }
+  else if (curLec.id === 3) { const tgt = [[SQ, 0], [0, 0], [0, 0], [SQ, 0]]; const ops = L3_LOG.map(op => op === 'H0' ? { g: 'H', q: 0 } : op === 'H1' ? { g: 'H', q: 1 } : op === 'CNOT' ? { g: 'CNOT', c: 0, t: 1 } : op === 'X1' ? { g: 'X', q: 1 } : null).filter(Boolean); const f = retoFid(2, ops, tgt); if (f > 1 - 1e-9) { out.className = 'small ok'; out.textContent = t('l3_ok'); } else { out.className = 'small bad'; out.textContent = t('l3_bad') + ' ' + (L3_LOG.length === 0 ? t('l3_locked_ej') : ''); } }
+  else if (curLec.id === 4) { const win = lhvWin(l4Table()); if (win >= 0.75 - 1e-9) { out.className = 'small ok'; out.textContent = t('l4_ok'); } else { out.className = 'small bad'; out.textContent = fmt(t('l4_bad'), { pc: (100 * win).toFixed(0) }) + ' ' + (L4_GAMES.n === 0 ? t('l4_locked_ej') : ''); } }
+  else if (curLec.id === 5) { const q = noiseParams(L5_T, L5_R), S = horodecki(noisyBell(q.gam, q.lam, L5_P)).S; if (S < 2 - 1e-9) { out.className = 'small ok'; out.textContent = t('l5_ok'); } else { out.className = 'small bad'; out.textContent = fmt(t('l5_bad'), { s: S.toFixed(4) }) + ' ' + (L5_MOVED ? '' : t('l5_locked_ej')); } }
+  else if (curLec.id === 6) { const err = L6_CASE.split('').map(Number); const r = bitflip(err); if (r.F > 0.999999 && err[0] === 0 && err[1] === 1 && err[2] === 0) { out.className = 'small ok'; out.textContent = t('l6_ok_ej'); } else if (r.F > 0.999999) { out.className = 'small warn'; out.textContent = 'Correcto, pero el ejercicio pide el caso «X en q1».'; } else { out.className = 'small bad'; out.textContent = t('l6_bad_ej') + ' ' + (L6_MOVED ? '' : t('l6_locked_ej')); } }
+  else if (curLec.id === 7) { const markP = probs(L7_STATE)[L7_MARK], kopt = groverOpt(L7_N); if (markP > 0.9 && L7_ITER >= 1 && L7_ITER <= kopt) { out.className = 'small ok'; out.textContent = t('l7_ok'); } else { out.className = 'small bad'; out.textContent = fmt(t('l7_bad'), { p: markP.toFixed(3), k: L7_ITER, kopt }) + ' ' + (L7_ITER === 0 ? t('l7_locked_ej') : ''); } }
+  else if (curLec.id === 8) { if (!L8_RESULT || L8_RESULT.all4) { out.className = 'small warn'; out.textContent = t('l8_locked_ej'); return; } const F = L8_RESULT.F; if (F > 1 - 1e-9 && L8_CORR) { out.className = 'small ok'; out.textContent = t('l8_ok_ej'); } else if (F > 1 - 1e-9) { out.className = 'small warn'; out.textContent = 'Correcto por casualidad: sin correcciones, F no es 1 en general. Activa «aplicar correcciones».'; } else { out.className = 'small bad'; out.textContent = fmt(t('l8_bad_ej'), { f: F.toFixed(4) }); } }
+  else if (curLec.id === 9) { if (!L9_RESULT) { out.className = 'small warn'; out.textContent = t('l9_locked_ej'); return; } const q = 100 * L9_RESULT.qber; if (q > 11) { out.className = 'small ok'; out.textContent = t('l9_ok'); } else { out.className = 'small bad'; out.textContent = fmt(t('l9_bad'), { q: q.toFixed(1) }); } }
+  else if (curLec.id === 10) { const c = l10Count(), total = L10_MYTHS.length; const unanswered = L10_ANSWERED.filter(a => a === null).length; if (c === total) { out.className = 'small ok'; out.textContent = t('l10_ok'); } else if (unanswered > 0) { out.className = 'small warn'; out.textContent = t('l10_locked_ej') + ' ' + fmt(t('l10_bad'), { c }); } else { out.className = 'small bad'; out.textContent = fmt(t('l10_bad'), { c }); } }
+}
+function showSol() {
+  if (!curLec) return;
+  const out = byId('lec_ej_out'); out.className = 'small warn';
+  if (curLec.id === 1) out.textContent = t('l1_sol');
+  else if (curLec.id === 2) out.textContent = t('l2_sol');
+  else if (curLec.id === 3) out.textContent = t('l3_sol');
+  else if (curLec.id === 4) out.textContent = t('l4_sol');
+  else if (curLec.id === 5) out.textContent = t('l5_sol');
+  else if (curLec.id === 6) out.textContent = t('l6_sol');
+  else if (curLec.id === 7) out.textContent = t('l7_sol');
+  else if (curLec.id === 8) out.textContent = t('l8_sol');
+  else if (curLec.id === 9) out.textContent = t('l9_sol');
+  else if (curLec.id === 10) out.textContent = t('l10_sol');
+}
+
+function navPrev() { if (curLec && curLec.id > 1) openLec(curLec.id - 1); }
+function navNext() {
+  if (!curLec) return;
+  if (!PROG.done.includes(curLec.id)) { PROG.done.push(curLec.id); saveProg(); }
+  if (curLec.id < LECCIONES.length) openLec(curLec.id + 1);
+  else goHome();
+}
+
+function exportProg() {
+  const data = JSON.stringify({ v: 1, prog: PROG, lang: LANG, modo: MODO });
+  try { navigator.clipboard.writeText(data); byId('export_out').textContent = 'Copiado:\n' + data; }
+  catch (e) { byId('export_out').textContent = data; }
+}
+function importProg() {
+  const s = prompt('Pega el JSON del progreso:'); if (!s) return;
+  try { const d = JSON.parse(s); if (d && d.prog && Array.isArray(d.prog.done)) { PROG = d.prog; saveProg(); if (d.lang) setLang(d.lang); renderHome(); byId('export_out').textContent = 'Importado.'; } }
+  catch (e) { byId('export_out').textContent = 'JSON inválido.'; }
+}
+function resetProg() { if (confirm('¿Reiniciar el progreso?')) { PROG = { done: [] }; saveProg(); renderHome(); } }
+
+(function init() {
+  loadProg();
+  setTema(lsGet('cq.tema') === 'light' ? 'light' : 'dark');
+  setLang(lsGet('cq.lang') || 'es');
+  setModo(lsGet('cq.modo') === 'alumno' ? 'alumno' : 'profesor');
+  Q1 = mk(1); Q3 = mk(2);
+  renderHome();
+})();
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-click]'); if (!b) return;
+  try { new Function(b.getAttribute('data-click'))(); } catch (err) { console.error('data-click:', err); }
+});
+document.addEventListener('input', e => {
+  const el = e.target.closest('[data-input]'); if (!el) return;
+  try { new Function('v', el.getAttribute('data-input'))(el.value); } catch (err) { console.error('data-input:', err); }
+});
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-change]'); if (!el) return;
+  try { new Function(el.getAttribute('data-change'))(); } catch (err) { console.error('data-change:', err); }
+});
+</script>
+</body>
+</html>
